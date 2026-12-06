@@ -23,7 +23,7 @@ export default function Calendar({session,onEdit}:{session:Session;onEdit:(plan:
  for(const item of items){const date=item.target.localTime?.slice(0,10)??"ยังไม่กำหนดวัน";grouped.set(date,[...(grouped.get(date)??[]),item]);}
  const now=toBangkokLocal(Date.now());
  return <section className="empty">
- <h2>ปฏิทินแผนคอนเทนต์</h2><p>บันทึกแผนหลายคลิปและหลายช่องได้ · เวลาไทย · ทุกรายการยังไม่ส่งไฟล์และไม่เผยแพร่อัตโนมัติ</p>
+ <h2>ปฏิทินแผนคอนเทนต์</h2><p>{session.mode==="demo"?"แผนทดลองในแท็บนี้ · เวลาไทย · ไม่มีการส่งไฟล์หรือโพสต์จริง":"บันทึกแผนหลายคลิปและหลายช่องได้ · เวลาไทย · ทุกรายการยังไม่ส่งไฟล์และไม่เผยแพร่อัตโนมัติ"}</p>
  <button className="action" disabled={loading||!!busy} onClick={()=>void load()}>โหลดแผนล่าสุด</button>
  {error&&<p role="alert">{error}</p>}{loading&&!plans.length?<p role="status">กำลังโหลด…</p>:!items.length?<p>ยังไม่มีแผน ไปที่สร้างโพสต์เพื่อเริ่มวางแผน</p>:Array.from(grouped.entries()).map(([date,list])=><section key={date} className="calendar-day"><h3>{date}</h3>{list.map(({plan,target})=><article key={plan.id+":"+target.platform} className="calendar-entry">
  <div><strong>{plan.label}</strong><small>{scheduleInfo[target.platform].label} · {kindLabels[target.kind]} · {target.localTime?.slice(11)??"ยังไม่กำหนดเวลา"}</small><small>{target.localTime&&target.localTime<=now?"เลยเวลาที่วางแผน — ยังไม่เผยแพร่":"แผนเท่านั้น — ยังไม่มีไฟล์พร้อมส่ง"}</small>{target.title&&<small>{target.title}</small>}</div>

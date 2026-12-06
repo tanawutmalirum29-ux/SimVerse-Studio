@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7-browser-preview
+- เปิด workers.dev เฉพาะ Worker ทดลอง UI แยกจาก private backend; เลือก MP4 และจัดปฏิทินได้โดยไม่ต้องตั้ง D1/Access; sessionStorage ต่อแท็บ ไม่ส่งไฟล์หรือโพสต์
+- เพิ่ม Chromium browser E2E บน desktop/tablet/phone ผ่าน local Wrangler, screenshot artifacts และ server isolation tests
+- แก้ SQLite null-prototype row normalization ใน due scan ของ v0.1.6
+- ยังต้องยืนยัน URL จาก Cloudflare Deploy จริง; ยังไม่เชื่อมบัญชีหรือเผยแพร่จริง
+
 ## 0.1.6-queue-foundation
 - Durable execution ledger migration 0005; account-bound immutable approval/schedule/source metadata, due scans and fenced leases
 - Internal mocked adapter runner: confirmed-not-sent retry, expired/unknown reconcile, late review, atomic per-target confirmation and cleanup retry

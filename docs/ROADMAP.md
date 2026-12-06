@@ -8,7 +8,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - [x] Local file picker, video preview, chosen platforms, draft title/caption; no network upload
 - [x] New transient batch migration + tested internal cleanup building block
 - [ ] Reviewed lockfile, npm ci, dependency/security review
-- [ ] Provision protected staging Access + D1, verify live auth/static/domain, real device tests
+- [x] v0.1.7 isolated public UI preview configuration (workers.dev) with per-tab local plans, no real backend; browser regression tests configured
+- [ ] Verify public Cloudflare deployment URL and real device Safari; provision protected staging Access + D1, verify live auth/static/domain, real device tests
 - Exit: private preview works with no R2 or social credentials; tests pass, no accidental uploads.
 
 ## M1 — Publication engine + YouTube (v0.2)

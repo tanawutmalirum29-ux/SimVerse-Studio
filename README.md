@@ -2,7 +2,7 @@
 
 หลังบ้านบริหารช่อง SimVerse สำหรับ YouTube, Facebook Page, Instagram และ TikTok — ภาษาไทยเป็นหลัก
 
-> v0.1.6-queue-foundation: ระบบยืนยันตัวตน หน้าสร้างโพสต์ และ YouTube OAuth แบบอ่านข้อมูลระยะทดลอง ไม่ใช่ production. ยังไม่ provision Cloudflare, เชื่อมบัญชีจริง, อัปโหลดไปแพลตฟอร์ม หรือลบไฟล์จริง
+> v0.1.7-browser-preview: ระบบยืนยันตัวตน หน้าสร้างโพสต์ และ YouTube OAuth แบบอ่านข้อมูลระยะทดลอง ไม่ใช่ production. ยังไม่ provision Cloudflare, เชื่อมบัญชีจริง, อัปโหลดไปแพลตฟอร์ม หรือลบไฟล์จริง
 
 ## แนวทางใหม่: ไม่ทำคลังวิดีโอกลาง
 1. เจ้าของดาวน์โหลด MP4 จาก SimVerse ลงเครื่องเอง
@@ -55,3 +55,6 @@ If deploy logs report missing dist, set Settings > Build > Build command to `npm
 
 ## ระบบคิวเผยแพร่ระยะพัฒนา
 เพิ่ม ledger และ runner ภายในสำหรับคิวที่ได้รับอนุมัติ, due time, lease, retry/reconcile และ cleanup หลังครบปลายทาง (ทดสอบ mock เท่านั้น). ดู [EXECUTION-QUEUE.md](docs/EXECUTION-QUEUE.md). ยังไม่มี activation, source upload, cron, queue หรือ provider write จริง; แผนปฏิทินไม่ใช่งานเผยแพร่จริง.
+
+## ลิงก์ทดลอง (ไม่ใช่หลังบ้านจริง)
+Root Wrangler config now deploys the isolated public demo Worker with workers.dev enabled. Expected URL after a successful Cloudflare deploy, based on the existing SimVerse account subdomain: https://simverse-studio.tanawutmalirum29.workers.dev/ (verify actual deployment/domain in dashboard). No credentials, D1, R2 or social API are used. Plans are metadata in per-tab sessionStorage, retained on reload but not durable across tab closure. MP4 remains local. Production/private staging uses the separate config and private Worker, never this demo. Browser tests run against local Wrangler, Chromium desktop/tablet/phone. See [DEPLOYMENT.md](docs/DEPLOYMENT.md).

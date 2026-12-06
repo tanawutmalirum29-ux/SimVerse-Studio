@@ -43,7 +43,7 @@ export async function scanDueJobs(db:D1Database,workspace:string,now=Date.now())
         OR (phase='reconcile' AND check_attempts<?))
   ORDER BY next_attempt_ms,id LIMIT ?
  `).bind(workspace,now,now,now-LATE_GRACE_MS,MAX_SEND_ATTEMPTS,MAX_CHECK_ATTEMPTS,LIMIT).all<JobRef>();
- return data.results;
+ return data.results.map(row=>({id:row.id,workspace_id:row.workspace_id,kind:row.kind}));
 }
 // Called by a future scheduled handler. Expired sends are UNKNOWN, not safe retries.
 // Work is bounded, and each update atomically updates its corresponding target.

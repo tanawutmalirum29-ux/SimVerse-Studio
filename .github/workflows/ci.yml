@@ -24,3 +24,14 @@ jobs:
           test -s dist/index.html
         env:
           WRANGLER_SEND_METRICS: 'false'
+      - name: Install Chromium for browser tests
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser tests against local Cloudflare Worker
+        run: npm run test:browser
+      - name: Upload browser test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-evidence
+          path: test-results/
+          if-no-files-found: ignore
