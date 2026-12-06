@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3-youtube-preview
+- เพิ่ม YouTube OAuth แบบอ่านข้อมูลช่อง: owner-only consent, state/PKCE, AES-GCM, verified channel, local unlink และ best-effort revoke
+- เพิ่ม migration 0003, UI ภาษาไทย, mocked provider/JWT/SQLite tests และคู่มือตั้งค่า
+- ยังไม่เชื่อมบัญชีจริงหรือ deploy; ไม่มี refresh token, upload, scheduling หรือคลังวิดีโอ; release gates ยังไม่ครบ
+
 ## 0.1.2-posting-preview
 - เปลี่ยนขอบเขตตามเจ้าของ: ไม่ทำคลังคลิปกลาง ไม่เชื่อมส่งจาก Creator ไม่ทำระบบตัดต่อ; เลือก MP4 เองและพรีวิวในเครื่อง
 - ถอด API คลังไฟล์และ R2 binding ที่เคยวางใน PR; ตั้งค่า preview ด้วย Access + D1 เท่านั้น

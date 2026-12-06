@@ -13,3 +13,6 @@ No permanent clip storage or R2 required. No live social API, upload or publish 
 
 ## Future live publishing
 Configure Google/Meta/TikTok only when relevant scope approved. Add temporary private storage only when provider ingest/retry/schedule needs bytes. No R2 library, FFmpeg, or Creator integration. Implement staging upload, provider confirmations, job recovery, automatic cleanup scheduler and owner-reviewed abandonment before accepting any temporary server bytes. Test real D1/R2 if chosen; current tests use SQLite/mock storage. Do not use production content until review gates pass.
+
+## Optional YouTube read-only connection
+After Access + D1 are verified, see [YOUTUBE-SETUP.md](YOUTUBE-SETUP.md). Apply migration 0003; enable optional OAuth only with reviewed test credentials. Base preview continues to require no R2. Upload/publishing stays disabled.

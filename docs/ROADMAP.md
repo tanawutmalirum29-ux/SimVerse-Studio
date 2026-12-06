@@ -12,7 +12,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - Exit: private preview works with no R2 or social credentials; tests pass, no accidental uploads.
 
 ## M1 — Publication engine + YouTube (v0.2)
-- [ ] Google OAuth/approved scopes; one account per platform initially, encrypted tokens/revoke
+- [x] v0.1.3 read-only YouTube OAuth code: owner consent, PKCE/state, encrypted short-lived token, verified channel, local unlink + best-effort revoke, mocked tests
+- [ ] Live Google OAuth/Access setup and scope review; retention, rate limits, token rotation; offline/refresh handling and incremental upload permission before actual publishing
 - [ ] Immutable approved draft/target snapshot, server validation, jobs/outbox/leases, native upload where possible
 - [ ] Temporary source only when necessary; bounded upload/session, checksum, size/quota, private scoped access, no generic library
 - [ ] Confirmed provider result with remote ID; safe status/reconcile, no duplicate, scheduled work as supported
