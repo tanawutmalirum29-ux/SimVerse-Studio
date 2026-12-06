@@ -1,22 +1,9 @@
-# Security & compliance
+# Security and compliance
 
-## Identity and access
-Private owner-first app. Cloudflare Access or equivalent identity provider on protected origin; verify identity JWT signature, issuer/audience/expiry server-side, map immutable subject to members, enforce workspace scope for each object/action. Do not trust a supplied email/header without verification. Secure HttpOnly SameSite cookies, CSRF token/origin checks for state-changing requests, strict CORS, CSP, no secrets in frontend. Least privilege; owner-only connect/revoke and destructive operations. Auth not implemented in foundation: all /api except health return 503.
+Private owner-first; Access JWT verified with trusted JWKS, RS256, exact issuer/audience/expiry, immutable subject mapped to workspace membership. Same-origin mutations; no public static bypass. No raw tokens in client/localStorage/logs/Git. OAuth later requires single-use state, PKCE where supported, least scopes, AEAD-encrypted tokens, refresh serialization/revocation. Verify real deployment before credentials.
 
-## OAuth
-Provider-specific state bound to session, short TTL, single use, PKCE where supported, exact callback URI, no open redirects. Request read-only scopes first then write/revenue when user enables features. Store encrypted token envelopes (AEAD, random nonce, key version, associated workspace/account data); key in Worker secret; rotate with migration, lock refresh to avoid race. Token and refresh never in JS/localStorage, URL, logs, error response, queue. Revoke disconnect, purge provider data according to policy, prevent queued publish after revoke. Never request account password.
+No media library. Browser-selected video preview is local object URL, revoke on replace/unmount. No server upload in preview. Future transient storage uses one server-controlled key per batch in private namespace; bounded stream, validated size/hash/codec, least-privileged signed provider fetch if needed, no permanent public URL or generic client download/delete API. No arbitrary URLs/SSRF, no raw provider payload logging. Do not modify local original or remote post.
 
-## Files and media
-Private R2 bucket, per-workspace keys, signed short-lived URL or authorized proxy; verify file type using content, checksum, size, codec and dimensions. Limit upload duration and chunk count. Untrusted filenames are display metadata only; no path traversal. FFmpeg isolated, no shell interpolation or arbitrary remote URLs; restrict network access and resource limits. Delete orphan/incomplete uploads via lifecycle. Public source repo contains no account-specific content.
+Seal approved destination snapshot; server verifies owner consent and provider result (remote ID and publication confirmation) or distinct owner manual attestation. Count selected destinations only. Do not equate accepted, scheduled, processing, cancelled, partial failure or timeout with published. Cleanup is internal, scoped atomic claim + idempotent delete + mark deleted; do not allow source recreation once cleanup begins. Pending/unknown failed retained for retry; explicit safe abandonment and orphan recovery, limits and notification required before accepting bytes. No unconditional TTL for active job.
 
-## Publish integrity
-Explicit consent for every destination, immutable versioned metadata/asset snapshot, least-privileged server adapter; audit action, job ID, sanitized result. Idempotency at DB, outbox, job lease and provider session. Unknown result -> reconcile, never blindly retry. Use human approval for destructive actions, AI-generated replies, or publishing. Rate limit by workspace/account; kill switch per provider.
-
-## Webhooks and logs
-Verify provider signatures against raw body, constant-time comparison where applicable, freshness/challenge, replay dedup by trusted ID; map account to workspace; reject unknown mapping. Acknowledge and process asynchronously, log only sanitized codes/IDs; avoid full payloads. Redact authorization headers, cookies and signed URLs. Audit retention separately from provider data.
-
-## Privacy
-Maintain privacy notice, data deletion instructions/callback as needed, documented retention per provider and purpose, data subject requests and applicable privacy law review before launch. Delete cached data on revocation and policy deadlines, minimize viewer data. AI off by default for viewer/provider data; never send credentials or private messages to model provider. Use original user-owned content for AI. Do not mix YouTube API metrics into unauthorized composite metrics.
-
-## Threat model and release checks
-OAuth CSRF/code replay; account swapping; IDOR across workspaces; stolen tokens; upload abuse; SSRF; webhook forgery/replay; duplicate posting; unexpected AI sends; queue poison; public origin bypass. Test every case, secret scanning/dependency review, isolated environments, backups and restore. No production deploy until these are implemented and verified; foundation is not a secure live dashboard.
+Threat tests: auth bypass, forged JWT, IDOR, cross-origin mutation, scope revoke, duplicate post, forged webhook/replay, false completion, early deletion, wrong key deletion, recovery after delete failure, storage abuse/quota. Preview has auth + mock cleanup tests; no live provider, storage, or cron. Production requires all gates, privacy notice, data deletion/retention, authorized metrics; no fake stats, no unsupported cross-platform aggregation or AI ingestion of viewer PII. See PLATFORMS.md and STAGING.md.

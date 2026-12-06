@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2-posting-preview
+- เปลี่ยนขอบเขตตามเจ้าของ: ไม่ทำคลังคลิปกลาง ไม่เชื่อมส่งจาก Creator ไม่ทำระบบตัดต่อ; เลือก MP4 เองและพรีวิวในเครื่อง
+- ถอด API คลังไฟล์และ R2 binding ที่เคยวางใน PR; ตั้งค่า preview ด้วย Access + D1 เท่านั้น
+- เพิ่ม transient batch schema และ cleanup helper พร้อม test สำหรับลบไฟล์หลังทุกปลายทางที่เลือกยืนยันสำเร็จ; เก็บประวัติไว้และ retry ได้
+- ยังไม่ส่งไฟล์ขึ้นเซิร์ฟเวอร์/โซเชียลจริง ไม่มี scheduler/cleanup live; ต้องเชื่อม provider, temporary upload และ recovery ก่อนเปิดใช้งาน
+
+## 0.1.1-private-preview (แนวทางเดิมที่ถูกแทนที่ใน PR ก่อน merge)
+- Cloudflare Access JWT verification (jose), exact origin และ workspace membership; Worker ปิด static/API เมื่อยังตั้งค่าไม่ครบ
+- D1 migration 0002; private R2 MP4 import ขนาดทดลอง 16 MiB, server SHA-256 dedup, list/download และ UI ภาษาไทย
+- เพิ่ม JWT, SQLite migration/isolation, media/dedup และ fail-closed tests; staging configuration example และขั้นตอนตรวจรับ
+- ยังไม่ provision/deploy, ไม่เปิด OAuth/เผยแพร่, ไม่มี multipart/resume/total quota/GC/codec validation; ต้องผ่าน staging และ release gate ก่อน production
+
 ## 0.1.0-foundation
 - ข้อกำหนด UX, architecture, API capabilities, security, deployment และ roadmap
 - React/Vite dashboard ต้นแบบภาษาไทย แสดงสถานะไม่เชื่อมต่อและรายการเมนู

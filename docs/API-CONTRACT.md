@@ -1,38 +1,30 @@
-# Proposed API contract (not implemented except health)
+# Proposed full API contract (publish-first)
 
-Same-origin HTTPS /api/v1; JSON unless upload part. Auth + workspace membership on every resource. Cursor pagination, UTC timestamps, request IDs, optimistic revision (If-Match or explicit revision), idempotency keys for mutations. OpenAPI schema generated when implementation begins. Foundation returns 503 FOUNDATION_ONLY for all proposed API calls.
+Implemented preview subset: [API-PREVIEW.md](API-PREVIEW.md). No central asset/library endpoints. Same-origin HTTPS, verified Access JWT + workspace role, exact origin on unsafe methods, JSON metadata, idempotent mutation and cursor pagination. Token not returned to browser.
 
-| Method / path | Semantics |
+| Method/path | Planned behavior |
 |---|---|
-| GET /api/health | public minimal process health; ready false during foundation |
-| GET /api/v1/me | identity/roles/timezone; no credentials |
-| GET /api/v1/accounts | connection status and capabilities (never tokens) |
-| POST /api/v1/accounts/:platform/connect | start reviewed OAuth, state/PKCE |
-| GET /api/v1/oauth/:platform/callback | validate state then server token exchange |
-| DELETE /api/v1/accounts/:id | owner revoke, block scheduled jobs, retention cleanup |
-| POST /api/v1/uploads | verify limits; create resumable session/idempotency |
-| POST /api/v1/uploads/:id/parts | sign scoped upload part |
-| POST /api/v1/uploads/:id/complete | verify storage/size/hash; ready or quarantine |
-| DELETE /api/v1/uploads/:id | abort incomplete |
-| GET /api/v1/assets | paginated search |
-| POST /api/v1/assets/:id/variants | non-destructive transform job |
-| GET /api/v1/drafts | list draft metadata |
-| POST /api/v1/drafts | create draft |
-| PATCH /api/v1/drafts/:id | edit, revision check, invalidate approval |
-| POST /api/v1/drafts/:id/validate | per-target format/capability/preflight results |
-| POST /api/v1/drafts/:id/approve | owner consent, snapshot/revision check |
-| POST /api/v1/targets/:id/schedule | durable scheduling after approval |
-| POST /api/v1/targets/:id/cancel | safe cancel only before side effect |
-| POST /api/v1/targets/:id/reconcile | authorized read-only recovery |
-| GET /api/v1/targets/:id | state, timeline, external IDs (if known) |
-| GET /api/v1/metrics | per-platform metric definitions/freshness |
-| GET /api/v1/comments | authorized pagination |
-| POST /api/v1/comments/:id/reply | explicit user approval + grant |
-| GET /api/v1/conversations | authorized Meta only |
-| POST /api/v1/conversations/:id/reply | window policy + consent |
-| POST /api/v1/ai/drafts | opt-in original content; no automatic side effects |
-| GET /api/v1/audit | authorized owner-only access |
-| POST /api/webhooks/:platform | verify signature before parsing/queuing |
+| GET /api/health | minimal process status |
+| GET /api/v1/me | verified identity/permissions |
+| GET /api/v1/accounts | connection/capability status |
+| POST /api/v1/accounts/:platform/connect | start OAuth |
+| GET /api/v1/oauth/:platform/callback | validated state exchange |
+| DELETE /api/v1/accounts/:id | owner revoke; block pending jobs |
+| POST /api/v1/batches | compose metadata and selected destinations, no library |
+| POST /api/v1/batches/:id/approve | owner seals immutable snapshot |
+| POST /api/v1/batches/:id/source | approved transient source upload/session if needed (bounded/multipart); no public media URL |
+| POST /api/v1/batches/:id/publish | preflight + queue/send approved intent |
+| GET /api/v1/batches/:id | status, history, cleanup state; no storage key |
+| GET /api/v1/batches | post history pagination (not media library) |
+| POST /api/v1/targets/:id/reconcile | read-only recovery |
+| POST /api/v1/targets/:id/manual-confirm | authenticated owner attests manual publication |
+| POST /api/v1/batches/:id/abandon | separate explicit owner confirmation; pending/unknown remote side effects reconciled; cleanup only after safe cancellation, not implemented |
+| GET /api/v1/metrics | platform-specific definitions/freshness |
+| GET /api/v1/comments | approved data |
+| POST /api/v1/comments/:id/reply | explicit user approval |
+| GET /api/v1/conversations | permitted Meta data |
+| POST /api/v1/conversations/:id/reply | policy window check |
+| POST /api/v1/ai/drafts | opt-in original content metadata |
+| POST /api/webhooks/:platform | verified signature and replay handling |
 
-Example error: {"error":{"code":"MISSING_GRANT","message":"ยังไม่ได้รับสิทธิ์เผยแพร่","requestId":"opaque-id","retryable":false}}
-Codes: UNAUTHENTICATED(401), FORBIDDEN(403), NOT_FOUND(404 no existence leak), REVISION_CONFLICT(409), INVALID_MEDIA(422), MISSING_GRANT(403), POLICY_BLOCKED(403), RATE_LIMITED(429 with Retry-After), OUTCOME_UNKNOWN(202/reconcile), FOUNDATION_ONLY(503). Use 202 for asynchronous accepted jobs, not proof of posted. Explicit time/capability/approval validation server-side. Never put secrets in responses.
+No client-facing generic delete-file API. Cleanup is internal after completion; preserve records. All unimplemented endpoints fail closed. Codes SETUP_REQUIRED, UNAUTHENTICATED, FORBIDDEN, ORIGIN_DENIED, FEATURE_DISABLED, INVALID_MEDIA, MISSING_GRANT, OUTCOME_UNKNOWN, REVISION_CONFLICT, RATE_LIMITED. 202 means accepted work, not published.

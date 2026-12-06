@@ -1,25 +1,14 @@
-# Data model & consistency
+# Data model
 
-Migration 0001 is a draft foundation; test in local/staging before applying. Every tenant-owned record is scoped by workspace_id, every API query rechecks membership. SQL composite FKs protect common cross-workspace relationships but do not replace application authorization. IDs are random opaque strings, timestamps UTC ISO-8601, all tables have explicit retention and access policy before production.
+D1 stores metadata only. Initial 0001_foundation.sql is retained unchanged to avoid modifying a possibly applied migration. Its original assets, variants, drafts, targets and associated job tables are legacy draft design, unused by the new workflow. No runtime library endpoints. Do not drop existing tables/data automatically; review actual migration/application history first.
 
-| Entity | Purpose |
-|---|---|
-| workspaces, members | ownership and roles; timezone |
-| accounts, account_grants | platform identity, connection, encrypted token envelope, scopes and expiry |
-| assets, variants | immutable original, verified checksum, R2 key, transform specification |
-| drafts, targets | editing + per-account publication with approved immutable snapshot and remote IDs |
-| jobs, job_attempts | stable intent key, lease/version, next attempt, sanitized result |
-| webhook_receipts | signature-verified replay dedup |
-| metric_snapshots | provider/account/object, metric name, unit, window, definition version, observation time |
-| audit_events | actor, action, resource, request ID, timestamp, sanitized detail |
+0002_transient_publish.sql is the new publish-first schema (not applied remotely yet):
+- publish_batches: workspace, expected destinations (1–4, one per platform), sealed timestamp, optional deterministic temporary key, media state none/staged/deleting/deleted, deleted_at. No video blob.
+- publish_batch_targets: selected platform, API/manual mode, per-target state, remote post ID, confirmed timestamp, manual owner attestation. Composite FK scopes workspace. Sealed snapshot rejects destination changes; confirmed states immutable. Keep post history after cleanup.
+- Existing workspaces/members/accounts/account_grants/metric_snapshots/audit_events remain intended for auth/accounts/analytics as appropriate.
 
-Next migrations: upload_sessions + verified parts; transactional outbox; provider capability approval evidence; notifications; comment/conversation cache with retention; AI/media jobs; per-provider usage quotas. Do not add these as production features until use case and data policy confirmed.
+## Cleanup
+Only a sealed batch with exactly its expected destinations, all api_confirmed with remote ID or manual_confirmed with owner attestation, is eligible. Claim state deleting with one atomic SQL statement scoped by workspace and key. Delete only pending/workspace/batch/source.mp4, then set deleted and clear key. Failed delete or DB write -> retry_required; deleting idempotent; no recreation or upload after seal. No automatic deletion from local device or platform. Data access and manual confirmation must be authenticated and authorized by future executor. No API for staging/sealing/confirming exists in preview.
 
-## State machine
-draft -> approved -> scheduled or queued -> uploading -> processing -> published. Unknown -> reconcile -> confirmed status or retry_wait only when known not posted. blocked -> reapproval after scope/validation fix. manual_required is not published; remote verification required. cancelled/failed/published terminal; deliberate repost creates new target/intent, not a retry. Editing approved content invalidates approval. Never let UI directly mutate state.
-
-## Atomicity
-Use D1 transaction/batch or appropriate atomic CAS for related writes; implement durable outbox in next migration to bridge DB/queue; consumer uses conditional claim with lease_version and verifies before remote side effect. Never hold SQL transaction across a network call. Record provider operation before continuing wherever API allows; if response lost before persisting ID, reconcile via approved metadata/session/status or mark operator review. Exactly-once delivery is not assumed. Unique(workspace,target) job and stable key dedup; do not use attempt ID as intent ID.
-
-## Migration procedure
-Test on empty + representative old staging DB, check foreign_keys and constraints, back up, deploy compatible code/migration in order, avoid destructive rollback (forward fix or restore after explicit review), never edit already applied migration. CI needs schema tests and concurrency tests before production.
+## Remaining migrations
+Add immutable post metadata/approval, provider account link, upload session and job/outbox/lease, audit/notification, quota and abandonment/orphan records as implementation requires. No library table or asset search. Validate on D1 staging; tests use local SQLite. Never overwrite applied migrations.
