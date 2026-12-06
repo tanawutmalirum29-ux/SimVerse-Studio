@@ -17,3 +17,10 @@ jobs:
       # Initial scaffold has no lockfile. Switch to npm ci after lockfile review.
       - run: npm install --no-audit --no-fund
       - run: npm run check
+      - name: Clean-checkout Wrangler deploy regression (no network deployment)
+        run: |
+          rm -rf dist
+          npx --no-install wrangler deploy --dry-run --outdir .wrangler/dry-run
+          test -s dist/index.html
+        env:
+          WRANGLER_SEND_METRICS: 'false'
