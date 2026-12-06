@@ -16,7 +16,7 @@ async function token(subject="owner",{aud=audience,iss=issuer,expires="1h",nbf}=
 }
 function setup(){
  const sqlite=new DatabaseSync(":memory:");
- for(const migration of ["0001_foundation.sql","0002_transient_publish.sql","0003_youtube_read.sql"])sqlite.exec(readFileSync(new URL("../migrations/"+migration,import.meta.url),"utf8"));
+ for(const migration of ["0001_foundation.sql","0002_transient_publish.sql","0003_youtube_read.sql","0004_publication_plans.sql"])sqlite.exec(readFileSync(new URL("../migrations/"+migration,import.meta.url),"utf8"));
  sqlite.exec("INSERT INTO workspaces(id,name,created_at) VALUES('one','Studio','2026-12-06'),('two','Other','2026-12-06'); INSERT INTO members VALUES('one','owner','owner'),('one','editor','editor'),('one','viewer','viewer'),('two','other','owner');");
  const DB={prepare(sql){let params=[];const statement=sqlite.prepare(sql);return {bind(...v){params=v;return this;},async first(){return statement.get(...params)??null;},async all(){return {results:statement.all(...params)};},async run(){return statement.run(...params);}};}};
  return {sqlite,env:{DB,STUDIO_ORIGIN:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,WORKSPACE_ID:"one",ASSETS:{async fetch(){return new Response("private UI");}}}};
@@ -186,5 +186,59 @@ test("revocation locks a concurrent connect and clears local credential before u
   const result=await instance.fetch(request("/api/v1/accounts/youtube",jwt,{method:"DELETE",headers:{Origin:origin}}),env);
   assert.equal((await result.json()).providerRevoked,true);
   assert.equal(x.sqlite.prepare("SELECT count(*) n FROM youtube_links").get().n,0);
+ }finally{x.sqlite.close();}
+});
+
+import {toBangkokLocal} from "../src/core/schedule.ts";
+const planId="12345678-1234-4234-8234-123456789abc";
+const planInput=()=>({id:planId,label:"Future clip",sourceName:"clip.mp4",targets:[
+ {platform:"youtube",kind:"short",title:"Video title",caption:"one",localTime:toBangkokLocal(Date.now()+86400000)},
+ {platform:"facebook",kind:"reel",title:"",caption:"two",localTime:toBangkokLocal(Date.now()+86400000)},
+ {platform:"instagram",kind:"reel",title:"",caption:"three",localTime:toBangkokLocal(Date.now()+2*86400000)},
+ {platform:"tiktok",kind:"video",title:"",caption:"four",localTime:null}
+ ],approved:true,publishingEnabled:true,token:"ignored",mediaAttached:true});
+const planReq=(jwt,method,data,path="/api/v1/plans",extra={})=>request(path,jwt,{method,headers:{Origin:origin,"Content-Type":"application/json",...extra},...(data===undefined?{}:{body:JSON.stringify(data)})});
+test("durable plans accept four independent target dates; never authorize or queue publication",async()=>{
+ const x=setup(),jwt=await token(),data=planInput();
+ try{
+  const response=await app.fetch(planReq(jwt,"POST",data),x.env);assert.equal(response.status,201);
+  const saved=(await response.json()).plan;assert.equal(saved.revision,1);assert.equal(saved.state,"draft_only");assert.equal(saved.mediaAttached,false);assert.equal(saved.publishingEnabled,false);assert.equal(saved.targets.length,4);assert.equal(saved.targets[3].scheduledAt,null);
+  assert.equal(saved.targets[0].scheduledAt,saved.targets[1].scheduledAt);assert.notEqual(saved.targets[1].scheduledAt,saved.targets[2].scheduledAt);
+  assert.equal(Object.hasOwn(saved,"token"),false);
+  assert.equal((await app.fetch(planReq(jwt,"POST",data),x.env)).status,200);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,label:"different"}),x.env)).status,409);
+  const list=await (await app.fetch(request("/api/v1/plans",await token("viewer")),x.env)).json();assert.equal(list.items.length,1);
+  assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publish_batches").get().n,0);
+  assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publish_batch_targets").get().n,0);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{},"/api/v1/plans/"+planId+"/activate"),x.env)).status,503);
+ }finally{x.sqlite.close();}
+});
+test("plan edit/delete are revision checked, role and tenant scoped",async()=>{
+ const x=setup(),jwt=await token(),data=planInput(),path="/api/v1/plans/"+planId;
+ try{
+  assert.equal((await app.fetch(planReq(await token("viewer"),"POST",data),x.env)).status,403);
+  assert.equal((await app.fetch(planReq(jwt,"POST",data,"/api/v1/plans",{Origin:"https://evil.test"}),x.env)).status,403);
+  await app.fetch(planReq(jwt,"POST",data),x.env);
+  const other=await token("other"),env2={...x.env,WORKSPACE_ID:"two"};
+  assert.deepEqual((await (await app.fetch(request("/api/v1/plans",other),env2)).json()).items,[]);
+  assert.equal((await app.fetch(planReq(other,"PATCH",data,path,{"If-Match":'"1"'}),env2)).status,404);
+  assert.equal((await app.fetch(request("/api/v1/plans?before="+planId,other),env2)).status,404);
+  assert.equal((await app.fetch(planReq(jwt,"PATCH",data,path),x.env)).status,428);
+  const changed=await app.fetch(planReq(jwt,"PATCH",{...data,label:"Rescheduled"},path,{"If-Match":'"1"'}),x.env);assert.equal(changed.status,200);assert.equal((await changed.json()).plan.revision,2);
+  assert.equal((await app.fetch(planReq(jwt,"PATCH",data,path,{"If-Match":'"1"'}),x.env)).status,409);
+  assert.equal((await app.fetch(planReq(jwt,"DELETE",undefined,path,{"If-Match":'"1"'}),x.env)).status,409);
+  assert.equal((await app.fetch(planReq(await token("viewer"),"DELETE",undefined,path,{"If-Match":'"2"'}),x.env)).status,403);
+  assert.equal((await app.fetch(planReq(jwt,"DELETE",undefined,path,{"If-Match":'"2"'}),x.env)).status,200);
+  assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publication_plans").get().n,0);
+ }finally{x.sqlite.close();}
+});
+test("reject invalid date, duplicate platforms and oversized JSON",async()=>{
+ const x=setup(),jwt=await token(),data=planInput();
+ try{
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,targets:[data.targets[0],data.targets[0]]}),x.env)).status,422);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,targets:[{...data.targets[0],localTime:"2026-02-30T12:00"}]}),x.env)).status,422);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,targets:[{...data.targets[0],localTime:toBangkokLocal(Date.now()-86400000)}]}),x.env)).status,422);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,label:"x".repeat(49000)}),x.env)).status,413);
+  assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publication_plans").get().n,0);
  }finally{x.sqlite.close();}
 });

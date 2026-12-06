@@ -46,3 +46,6 @@ No real capability enabled in foundation. Persist approval evidence/version, gra
 
 ## Transient media
 Prefer official upload sessions where feasible; only retain temporary server bytes if a provider or durable job requires them. Confirm all selected destinations (not just upload accepted) before cleanup; manual TikTok must be clearly owner-attested. No permanent video library, provider media re-download or transfer from Creator API.
+
+## Scheduling detail (2026-12-06)
+See [SCHEDULING.md](SCHEDULING.md). Page Videos native schedule window documented 10 min–6 months, Reels edge exposes SCHEDULED and scheduled_publish_time; verify Reels-specific window, API version and approved account. Instagram create/publish near due; TikTok approved Business only or manual. YouTube Shorts is intent/format, not a separate upload endpoint. No current active publish capability.

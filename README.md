@@ -2,7 +2,7 @@
 
 หลังบ้านบริหารช่อง SimVerse สำหรับ YouTube, Facebook Page, Instagram และ TikTok — ภาษาไทยเป็นหลัก
 
-> v0.1.3-youtube-preview: ระบบยืนยันตัวตน หน้าสร้างโพสต์ และ YouTube OAuth แบบอ่านข้อมูลระยะทดลอง ไม่ใช่ production. ยังไม่ provision Cloudflare, เชื่อมบัญชีจริง, อัปโหลดไปแพลตฟอร์ม หรือลบไฟล์จริง
+> v0.1.4-schedule-preview: ระบบยืนยันตัวตน หน้าสร้างโพสต์ และ YouTube OAuth แบบอ่านข้อมูลระยะทดลอง ไม่ใช่ production. ยังไม่ provision Cloudflare, เชื่อมบัญชีจริง, อัปโหลดไปแพลตฟอร์ม หรือลบไฟล์จริง
 
 ## แนวทางใหม่: ไม่ทำคลังวิดีโอกลาง
 1. เจ้าของดาวน์โหลด MP4 จาก SimVerse ลงเครื่องเอง
@@ -46,3 +46,6 @@ Local Vite เป็น UI ไม่มีบัญชีจริง; Worker �
 
 ## YouTube
 เริ่มจากสิทธิ์อ่านข้อมูลเท่านั้น ตรวจชื่อช่องจริงผ่าน API เมื่อเจ้าของอนุญาต ดู [YOUTUBE-SETUP.md](docs/YOUTUBE-SETUP.md) สำหรับการตั้งค่า Google และ Worker secrets. ไม่ต้องใช้ R2; ไม่เปิดเผยแพร่ และไม่มี token จริงใน Git.
+
+## ปฏิทินและแผนเผยแพร่
+เลือกหลายแพลตฟอร์ม ตั้งวันเดียวกันหรือแยกช่อง และบันทึกแผนลง D1 (ยังไม่อัปโหลดคลิปจริง). เปิดปฏิทินเพื่อแก้วันหรือลบแผน. ดู [SCHEDULING.md](docs/SCHEDULING.md) สำหรับโครงสร้าง native scheduling, durable cron/outbox/queue และ lifecycle ไฟล์พัก. ยังไม่มีการเผยแพร่ตามเวลาอัตโนมัติ.

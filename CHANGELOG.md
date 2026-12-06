@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4-schedule-preview
+- เพิ่มปฏิทินแผนหลายคลิปแบบ durable metadata, เลือก 1–4 แพลตฟอร์มและตั้งเวลาไทยร่วมกัน/แยกกัน พร้อมประเภทโพสต์ ชื่อและคำบรรยายรายช่อง
+- Migration 0004, revisioned CRUD, tenant/role guard, idempotent create, UTC conversion and pure dispatch strategy tests
+- ตรวจแนวทาง native scheduling ของ YouTube/Facebook, server due-time Instagram/TikTok approved Business และ Cloudflare queue delay limit; เอกสาร SCHEDULING.md
+- ยังไม่ใช่คิวเผยแพร่จริง: ไม่มีไฟล์อัปโหลด, activation, Cron/Queue executor, offline grants หรือการโพสต์จริง; ไม่สร้างคลังถาวร
+
 ## 0.1.3-youtube-preview
 - เพิ่ม YouTube OAuth แบบอ่านข้อมูลช่อง: owner-only consent, state/PKCE, AES-GCM, verified channel, local unlink และ best-effort revoke
 - เพิ่ม migration 0003, UI ภาษาไทย, mocked provider/JWT/SQLite tests และคู่มือตั้งค่า

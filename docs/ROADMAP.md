@@ -12,6 +12,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - Exit: private preview works with no R2 or social credentials; tests pass, no accidental uploads.
 
 ## M1 — Publication engine + YouTube (v0.2)
+- [x] v0.1.4 durable metadata-only multi-platform calendar: shared/independent Thai dates, format and per-channel text, revisioned edit/delete, pure dispatch guard and documented native vs due-time strategies
+- [ ] Activation bridge: approved immutable account-bound snapshot, source verification, durable unattended grants, outbox and live Cron/Queue; see SCHEDULING.md
 - [x] v0.1.3 read-only YouTube OAuth code: owner consent, PKCE/state, encrypted short-lived token, verified channel, local unlink + best-effort revoke, mocked tests
 - [ ] Live Google OAuth/Access setup and scope review; retention, rate limits, token rotation; offline/refresh handling and incremental upload permission before actual publishing
 - [ ] Immutable approved draft/target snapshot, server validation, jobs/outbox/leases, native upload where possible
@@ -44,4 +46,4 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - [ ] App approval per capability; separate credentials; explicit consent; device testing
 - [ ] Verify actual deployment and post/cleanup status; no permanent video library.
 
-No actual live API connections, Cloudflare provisioning or publication in this preview. No reintroduction of library/variants/FFmpeg without owner request.
+No actual live API connections, Cloudflare provisioning or publication in this preview. Calendar plans are not active scheduled jobs. No reintroduction of library/variants/FFmpeg without owner request.
