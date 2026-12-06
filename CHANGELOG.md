@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8-short-content
+- เน้น Shorts/Reels/TikTok ไม่เกิน 90 วินาที, 9:16 เป็นคำแนะนำ, browser metadata inspection และคำเตือน Shorts >60s ลิขสิทธิ์
+- แยก field/limit ชื่อ, แคปชั่น, แฮชแท็ก, YouTube keyword tags; ตัวอย่างข้อความและคัดลอก, แชร์ข้อความข้ามช่องแบบแก้แยกได้
+- รองรับ optional metadata ใน plan JSON เดิม; validation ใช้ร่วม browser/demo/private API; core และ Chromium tests ด้วยไฟล์ MP4 สังเคราะห์
+- ยังไม่มี upload/publish จริง, ไม่มี FFmpeg runtime หรือคลังวิดีโอถาวร
+
 ## 0.1.7-browser-preview
 - เปิด workers.dev เฉพาะ Worker ทดลอง UI แยกจาก private backend; เลือก MP4 และจัดปฏิทินได้โดยไม่ต้องตั้ง D1/Access; sessionStorage ต่อแท็บ ไม่ส่งไฟล์หรือโพสต์
 - เพิ่ม Chromium browser E2E บน desktop/tablet/phone ผ่าน local Wrangler, screenshot artifacts และ server isolation tests

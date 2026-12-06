@@ -25,8 +25,8 @@ export function demoApi<T>(path:string,init?:RequestInit):T {
   if(typeof raw.id!=="string"||!uuid.test(raw.id))throw Error("รหัสแผนไม่ถูกต้อง");
   const prior=plans.find(p=>p.id===raw.id);
   if(prior){
-   const {label,sourceName,timezone,targets}=prior;
-   if(JSON.stringify({label,sourceName,timezone,targets})!==JSON.stringify(plan))throw Error("รหัสแผนถูกใช้แล้ว");
+   const {label,sourceName,timezone,sourceInfo,targets}=prior;
+   if(JSON.stringify({label,sourceName,timezone,...(sourceInfo?{sourceInfo}:{}),targets})!==JSON.stringify(plan))throw Error("รหัสแผนถูกใช้แล้ว");
    return {plan:prior} as T;
   }
   validateFuture(plan);

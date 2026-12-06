@@ -1,9 +1,10 @@
 import {platforms,type Platform} from "./platforms.ts";
+import {checkSourceInfo,validateMetadata,type SourceInfo,type MetadataExtras} from "./short-video.ts";
 export const PLANNING_ZONE="Asia/Bangkok";
 export const MAX_PLAN_DAYS=365; // Studio planning horizon, NOT a provider API limit.
 const MINUTE=60000, DAY=86400000, OFFSET=7*60*MINUTE;
 export const formatKinds={
- youtube:["video","short"],facebook:["reel","video"],instagram:["reel"],tiktok:["video"]
+ youtube:["short","video"],facebook:["reel","video"],instagram:["reel"],tiktok:["video"]
 } as const;
 export type FormatKind="video"|"short"|"reel";
 export const scheduleInfo:Record<Platform,{label:string;detail:string;strategy:"native_preferred"|"due_time"|"business_or_manual"}>={
@@ -13,10 +14,10 @@ export const scheduleInfo:Record<Platform,{label:string;detail:string;strategy:"
  tiktok:{label:"TikTok",detail:"Business Accounts API เมื่อได้รับอนุมัติเท่านั้น; มิฉะนั้นเป็นงานที่ต้องลงเอง",strategy:"business_or_manual"}
 };
 export const kindLabels:Record<FormatKind,string>={video:"วิดีโอ",short:"Shorts (รูปแบบที่ตั้งใจ)",reel:"Reels"};
-export type PlanTargetInput={platform:Platform;kind:FormatKind;title:string;caption:string;localTime:string|null};
-export type PlanInput={label:string;sourceName:string;targets:PlanTargetInput[]};
+export type PlanTargetInput={platform:Platform;kind:FormatKind;title:string;caption:string;localTime:string|null}&MetadataExtras;
+export type PlanInput={label:string;sourceName:string;sourceInfo?:SourceInfo;targets:PlanTargetInput[]};
 export type PlanTarget=PlanTargetInput&{scheduledAt:string|null};
-export type PlanContent={label:string;sourceName:string;timezone:typeof PLANNING_ZONE;targets:PlanTarget[]};
+export type PlanContent={label:string;sourceName:string;timezone:typeof PLANNING_ZONE;sourceInfo?:SourceInfo;targets:PlanTarget[]};
 export type SavedPlan=PlanContent&{id:string;revision:number;createdAt:string;updatedAt:string;state:"draft_only";mediaAttached:false;publishingEnabled:false};
 export class PlanValidationError extends Error{constructor(message:string){super(message);this.name="PlanValidationError";}}
 const invalid=(message:string):never=>{throw new PlanValidationError(message);};
@@ -42,6 +43,8 @@ export function normalizePlan(raw:unknown):PlanContent{
  const input=object(raw);
  const label=bounded(input.label,120,"ชื่อแผน",true),sourceName=bounded(input.sourceName??"",255,"ชื่อไฟล์อ้างอิง");
  if(!Array.isArray(input.targets)||input.targets.length<1||input.targets.length>4)return invalid("เลือกอย่างน้อย 1 และไม่เกิน 4 แพลตฟอร์ม");
+ let sourceInfo:SourceInfo|undefined;
+ if(input.sourceInfo!==undefined){try{sourceInfo=checkSourceInfo(input.sourceInfo);}catch(error){return invalid(error instanceof Error?error.message:"ข้อมูลวิดีโอไม่ถูกต้อง");}if(!sourceName)return invalid("ต้องมีชื่อไฟล์อ้างอิง");}
  const seen=new Set<Platform>();
  const targets=input.targets.map(value=>{
   const t=object(value);
@@ -49,13 +52,14 @@ export function normalizePlan(raw:unknown):PlanContent{
   const platform=t.platform as Platform;
   if(seen.has(platform))return invalid("เลือกแต่ละแพลตฟอร์มได้ครั้งเดียว");seen.add(platform);
   if(!(formatKinds[platform] as readonly unknown[]).includes(t.kind))return invalid("ประเภทวิดีโอไม่ตรงกับแพลตฟอร์ม");
-  const kind=t.kind as FormatKind,title=bounded(t.title,platform==="youtube"?100:150,"ชื่อโพสต์",platform==="youtube"),caption=bounded(t.caption,platform==="youtube"?5000:2200,"คำบรรยาย");
-  if(platform==="youtube"&&/[<>]/.test(title))return invalid("ชื่อ YouTube ห้ามมีเครื่องหมายมุม");
+  const kind=t.kind as FormatKind,title=bounded(t.title,platform==="youtube"?200:150,"ชื่อโพสต์",platform==="youtube"),caption=bounded(t.caption,platform==="youtube"?5000:2200,"คำบรรยาย");
+  let extras:MetadataExtras;
+  try{extras=validateMetadata(platform,title,caption,t.hashtags,t.keywords);}catch(error){return invalid(error instanceof Error?error.message:"ข้อมูลโพสต์ไม่ถูกต้อง");}
   if(t.localTime!==null&&typeof t.localTime!=="string")return invalid("วันเวลาของปลายทางไม่ถูกต้อง");
   const localTime=t.localTime as string|null;
-  return {platform,kind,title,caption,localTime,scheduledAt:localTime===null?null:bangkokLocalToUtc(localTime)};
+  return {platform,kind,title,caption,...extras,localTime,scheduledAt:localTime===null?null:bangkokLocalToUtc(localTime)};
  });
- return {label,sourceName,timezone:PLANNING_ZONE,targets:targets.sort((a,b)=>platforms.indexOf(a.platform)-platforms.indexOf(b.platform))};
+ return {label,sourceName,timezone:PLANNING_ZONE,...(sourceInfo?{sourceInfo}:{}),targets:targets.sort((a,b)=>platforms.indexOf(a.platform)-platforms.indexOf(b.platform))};
 }
 export function validateFuture(plan:PlanContent,now=Date.now()){
  for(const t of plan.targets)if(t.scheduledAt!==null){

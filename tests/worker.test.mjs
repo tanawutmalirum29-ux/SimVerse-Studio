@@ -242,3 +242,18 @@ test("reject invalid date, duplicate platforms and oversized JSON",async()=>{
   assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publication_plans").get().n,0);
  }finally{x.sqlite.close();}
 });
+
+test("private plans reject over-90s and over-budget text; source facts never activate a batch",async()=>{
+ const x=setup(),jwt=await token(),data=planInput();
+ try{
+  const selected={...data,sourceInfo:{durationSeconds:91,width:1080,height:1920}};
+  assert.equal((await app.fetch(planReq(jwt,"POST",selected),x.env)).status,422);
+  const targets=data.targets.map(t=>t.platform==="instagram"?{...t,hashtags:["#a","#b","#c","#d","#e","#f"]}:t);
+  assert.equal((await app.fetch(planReq(jwt,"POST",{...data,targets}),x.env)).status,422);
+  const valid={...data,sourceInfo:{durationSeconds:89,width:1080,height:1920},targets:data.targets.map(t=>t.platform==="youtube"?{...t,hashtags:["#SimVerse","#simverse"],keywords:["game simulation"]}:t)};
+  const response=await app.fetch(planReq(jwt,"POST",valid),x.env);assert.equal(response.status,201);
+  const saved=(await response.json()).plan;assert.equal(saved.sourceInfo.durationSeconds,89);assert.deepEqual(saved.targets[0].hashtags,["#SimVerse"]);assert.deepEqual(saved.targets[0].keywords,["game simulation"]);assert.equal(saved.mediaAttached,false);assert.equal(saved.publishingEnabled,false);assert.equal(saved.state,"draft_only");
+  assert.equal((await app.fetch(planReq(jwt,"POST",valid),x.env)).status,200);
+  assert.equal(x.sqlite.prepare("SELECT count(*) n FROM publish_batches").get().n,0);
+ }finally{x.sqlite.close();}
+});
