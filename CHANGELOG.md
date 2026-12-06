@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6-queue-foundation
+- Durable execution ledger migration 0005; account-bound immutable approval/schedule/source metadata, due scans and fenced leases
+- Internal mocked adapter runner: confirmed-not-sent retry, expired/unknown reconcile, late review, atomic per-target confirmation and cleanup retry
+- No live activation, upload, Cron/Queue binding, write credentials or publishing; current calendar still draft only
+
 ## 0.1.5-deploy-fix
 - แก้ Cloudflare Workers Builds ที่เรียก Wrangler ก่อนสร้าง dist: custom build, explicit deploy script, CI clean-directory dry-run, deployment guide
 - Pin Wrangler 4.171.0 (version reported available in deployment log); no secrets, routes, bindings or production publish changes

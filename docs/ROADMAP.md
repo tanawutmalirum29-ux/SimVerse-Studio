@@ -16,7 +16,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - [ ] Activation bridge: approved immutable account-bound snapshot, source verification, durable unattended grants, outbox and live Cron/Queue; see SCHEDULING.md
 - [x] v0.1.3 read-only YouTube OAuth code: owner consent, PKCE/state, encrypted short-lived token, verified channel, local unlink + best-effort revoke, mocked tests
 - [ ] Live Google OAuth/Access setup and scope review; retention, rate limits, token rotation; offline/refresh handling and incremental upload permission before actual publishing
-- [ ] Immutable approved draft/target snapshot, server validation, jobs/outbox/leases, native upload where possible
+- [x] v0.1.6 internal durable due-time execution ledger, account-bound immutable snapshot fields, atomic claims/leases, bounded retry, reconciliation, target confirmation and cleanup hooks (SQLite/mock tests; not a live scheduler)
+- [ ] Trusted activation bridge + real source/grant verification, D1 transactional outbox and actual Cron/Queue/adapter wiring; native upload and scheduling
 - [ ] Temporary source only when necessary; bounded upload/session, checksum, size/quota, private scoped access, no generic library
 - [ ] Confirmed provider result with remote ID; safe status/reconcile, no duplicate, scheduled work as supported
 - [ ] Wire cleanupCompletedBatch after all selected confirmed + scheduled retry for deleting state; manual completion endpoint owner-only

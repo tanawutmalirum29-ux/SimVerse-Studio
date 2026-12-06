@@ -1,6 +1,6 @@
 {
   "name": "simverse-social-studio",
-  "version": "0.1.5-deploy-fix",
+  "version": "0.1.6-queue-foundation",
   "private": true,
   "type": "module",
   "engines": {

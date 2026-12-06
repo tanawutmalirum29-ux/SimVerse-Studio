@@ -21,3 +21,5 @@ Apply migration 0004 for v0.1.4 metadata calendar. No new storage or queue bindi
 
 ## Workers Builds
 See [DEPLOYMENT.md](DEPLOYMENT.md). Build Vite before Wrangler deploy. CI exercises clean dist dry-run without deploying. The root config intentionally has no real DB or route; configure protected staging separately. Do not assume Git deploy is live/usable until verified.
+
+Apply migration 0005 for the internal execution ledger only after reviewing all migrations against isolated staging. No new bindings or trigger are enabled; no real job creation or provider write route. See EXECUTION-QUEUE.md.
