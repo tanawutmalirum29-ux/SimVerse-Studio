@@ -1,4 +1,9 @@
 import {expect,test} from "@playwright/test";
+// Fail with an actionable environment error instead of a generic media timeout.
+test.beforeEach(async({page})=>{
+ const supported=await page.evaluate(()=>document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
+ expect(supported,"Installed Chrome must support H.264 MP4 for real-file tests").not.toBe("");
+});
 test("public preview can prepare four-channel plans, reload, edit and delete without a real API",async({page,request},info)=>{
  const unsafe:string[]=[];
  page.on("request",r=>{if(/^https?:/.test(r.url())&&(["POST","PATCH","DELETE","PUT"].includes(r.method())||!r.url().startsWith("http://127.0.0.1:4173/")))unsafe.push(r.method()+" "+r.url());});
@@ -59,6 +64,10 @@ test("invalid video and Instagram hashtag overflow are actionable without sendin
  await page.locator("#source-video").setInputFiles(".wrangler/test-fixtures/long.mp4");
  await expect(page.getByRole("alert")).toContainText("คลิปยาวเกิน 90 วินาที");
  await page.getByRole("button",{name:"เลือกทั้ง 4 ช่อง"}).click();
+ await expect(page.getByRole("button",{name:"บันทึกแผนลงปฏิทิน"})).toBeDisabled();
+ await page.getByRole("button",{name:"เอาไฟล์ออก"}).click();
+ await page.locator("#source-video").setInputFiles({name:"corrupt.mp4",mimeType:"video/mp4",buffer:Buffer.from([0,0,0,8,102,116,121,112])});
+ await expect(page.getByRole("alert")).toContainText("เปิด MP4 ไม่ได้");
  await expect(page.getByRole("button",{name:"บันทึกแผนลงปฏิทิน"})).toBeDisabled();
  await page.getByRole("button",{name:"เอาไฟล์ออก"}).click();
  await page.locator("#youtube-title").fill("Title");

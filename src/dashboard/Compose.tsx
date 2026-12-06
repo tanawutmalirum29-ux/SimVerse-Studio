@@ -83,7 +83,7 @@ export default function Compose({session,editing,onSaved,onCancel}:Props){
  <small>คลิปสั้นไม่เกิน {MAX_SHORT_SECONDS} วินาที · แนะนำ 9:16 / 1080 × 1920</small>
  <input ref={picker} id="source-video" type="file" accept=".mp4,video/mp4" disabled={busy} onChange={e=>selectFile(e.target.files?.[0]??null)}/>
  {file?<><small>{file.name} · {(file.size/1024/1024).toFixed(2)} MiB · อยู่ในเครื่องเท่านั้น</small>
- {url&&<video key={url} src={url} controls playsInline preload="metadata" aria-label="ตัวอย่างวิดีโอจากเครื่อง" onLoadedMetadata={e=>inspect(e.currentTarget)} onError={()=>setProbe({state:"error",message:"เปิด MP4 ไม่ได้ กรุณาเลือกไฟล์ที่เล่นได้ในเบราว์เซอร์"})}/>}
+ {url&&<video key={url} src={url} controls playsInline preload="metadata" aria-label="ตัวอย่างวิดีโอจากเครื่อง" onLoadedMetadata={e=>inspect(e.currentTarget)} onError={e=>setProbe({state:"error",message:e.currentTarget.error?.code===4?"เปิด MP4 ไม่ได้: ไฟล์หรือโค้ดิดวิดีโอไม่รองรับ ลองใช้ MP4 H.264 (AVC) ใน Chrome หรือ Safari รุ่นล่าสุด":"เปิด MP4 ไม่ได้ กรุณาตรวจว่าไฟล์ไม่เสียและสามารถเล่นได้"})}/>}
  {probe?.state==="loading"&&<small role="status">กำลังตรวจความยาวและขนาดภาพ</small>}
  {probe?.state==="ready"&&probe.info&&<><strong className="media-ok" role="status">คลิปสั้นผ่านการตรวจเบื้องต้น · {probe.info.durationSeconds.toFixed(1)} วินาที · {probe.info.width} × {probe.info.height}</strong>{sourceWarnings(probe.info,chosen).map(w=><small key={w} className="validation-warning">{w}</small>)}<small>ข้อมูลจากเบราว์เซอร์เท่านั้น ยังไม่ตรวจ codec หรือสิทธิ์ของปลายทาง</small></>}
  {probe?.state==="error"&&<p className="validation-error" role="alert">{probe.message}</p>}

@@ -24,8 +24,12 @@ jobs:
           test -s dist/index.html
         env:
           WRANGLER_SEND_METRICS: 'false'
-      - name: Install Chromium for browser tests
-        run: npx --no-install playwright install --with-deps chromium
+      # Branded Chrome includes licensed media codecs that bundled Chromium
+      # headless shell can lack. Do not replace the H.264 fixtures with mocks.
+      - name: Install Google Chrome for H.264 browser tests
+        run: |
+          npx --no-install playwright install --with-deps chrome
+          google-chrome --version
       - name: Install FFmpeg for synthetic test fixtures only
         run: |
           sudo apt-get update
