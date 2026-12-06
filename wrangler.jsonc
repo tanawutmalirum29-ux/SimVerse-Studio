@@ -1,9 +1,9 @@
 {
   "name": "simverse-studio",
-  "main": "src/worker/index.ts",
+  "main": "src/worker/demo.ts",
   "compatibility_date": "2026-12-06",
   "build": {"command":"npm run build","watch_dir":"src"},
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
@@ -11,6 +11,6 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": true
   }
-  // No routes or real bindings in foundation. Provision separate staging resources
-  // and enforce owner auth before adding routes, credentials or production data.
+  // Public browser preview ONLY. Do not add DB, storage or OAuth secrets here.
+  // The protected backend is a separate Worker using wrangler.staging.example.jsonc.
 }

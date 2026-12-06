@@ -35,7 +35,7 @@ export default function Compose({session,editing,onSaved,onCancel}:Props){
  const minimum=toBangkokLocal(Date.now()+60000),maximum=toBangkokLocal(Date.now()+MAX_PLAN_DAYS*86400000);
  return <section className="empty compose">
  <h2>{editing?"แก้แผนเผยแพร่":"วางแผนคลิปล่วงหน้า"}</h2>
- <p className="feedback" role="status">บันทึกแผนและวันเวลาลงฐานข้อมูลได้ แต่ยังไม่ใช่คิวเผยแพร่จริง · ไม่อัปโหลดไฟล์ · ยังไม่มีระบบส่งโพสต์อัตโนมัติ</p>
+ <p className="feedback" role="status">{session.mode==="demo"?"โหมดทดลอง: บันทึกแผนในแท็บนี้เท่านั้น · ไม่อัปโหลดไฟล์และไม่ส่งโพสต์":"บันทึกแผนและวันเวลาลงฐานข้อมูลได้ แต่ยังไม่ใช่คิวเผยแพร่จริง · ไม่อัปโหลดไฟล์ · ยังไม่มีระบบส่งโพสต์อัตโนมัติ"}</p>
  <label htmlFor="plan-label">ชื่อแผน / คลิป</label><input id="plan-label" type="text" maxLength={120} value={label} disabled={busy} onChange={e=>setLabel(e.target.value)}/>
  <label htmlFor="source-video">เลือก MP4 เพื่อดูตัวอย่าง (ไม่บังคับ)</label><input id="source-video" type="file" accept=".mp4,video/mp4" disabled={busy} onChange={e=>selectFile(e.target.files?.[0]??null)}/>
  {file?<><small>{file.name} · {(file.size/1024/1024).toFixed(2)} MiB · อยู่ในเครื่องเท่านั้น</small>{url&&<video key={url} src={url} controls playsInline preload="metadata" aria-label="ตัวอย่างวิดีโอจากเครื่อง"/>}</>:editing?.sourceName?<small>ไฟล์อ้างอิงเดิม: {editing.sourceName} (ต้องเลือกไฟล์อีกครั้งก่อนการเผยแพร่จริงในอนาคต)</small>:null}

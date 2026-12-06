@@ -15,3 +15,6 @@ Add immutable post metadata/approval, provider account link, upload session and 
 
 ## Migration 0004
 publication_plans stores validated metadata-only JSON, revision, earliest planned timestamp, workspace, creator and timestamps. No file contents, grants, approved state or executable queue. Future activation creates an immutable account-bound publish batch and jobs in separate migrations; never dispatch directly from plans. See SCHEDULING.md.
+
+## Migration 0005
+execution_jobs is a separate durable account-bound ledger for sealed staged batches with API targets. Immutable approved metadata/source hash and due time, lease fencing, attempts and remote operation/post IDs, atomic target state sync and due/expired indexes. It does not reference editable publication_plans or create jobs automatically. See EXECUTION-QUEUE.md.

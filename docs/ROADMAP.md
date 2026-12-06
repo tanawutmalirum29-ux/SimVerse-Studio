@@ -8,7 +8,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - [x] Local file picker, video preview, chosen platforms, draft title/caption; no network upload
 - [x] New transient batch migration + tested internal cleanup building block
 - [ ] Reviewed lockfile, npm ci, dependency/security review
-- [ ] Provision protected staging Access + D1, verify live auth/static/domain, real device tests
+- [x] v0.1.7 isolated public UI preview configuration (workers.dev) with per-tab local plans, no real backend; browser regression tests configured
+- [ ] Verify public Cloudflare deployment URL and real device Safari; provision protected staging Access + D1, verify live auth/static/domain, real device tests
 - Exit: private preview works with no R2 or social credentials; tests pass, no accidental uploads.
 
 ## M1 — Publication engine + YouTube (v0.2)
@@ -16,7 +17,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - [ ] Activation bridge: approved immutable account-bound snapshot, source verification, durable unattended grants, outbox and live Cron/Queue; see SCHEDULING.md
 - [x] v0.1.3 read-only YouTube OAuth code: owner consent, PKCE/state, encrypted short-lived token, verified channel, local unlink + best-effort revoke, mocked tests
 - [ ] Live Google OAuth/Access setup and scope review; retention, rate limits, token rotation; offline/refresh handling and incremental upload permission before actual publishing
-- [ ] Immutable approved draft/target snapshot, server validation, jobs/outbox/leases, native upload where possible
+- [x] v0.1.6 internal durable due-time execution ledger, account-bound immutable snapshot fields, atomic claims/leases, bounded retry, reconciliation, target confirmation and cleanup hooks (SQLite/mock tests; not a live scheduler)
+- [ ] Trusted activation bridge + real source/grant verification, D1 transactional outbox and actual Cron/Queue/adapter wiring; native upload and scheduling
 - [ ] Temporary source only when necessary; bounded upload/session, checksum, size/quota, private scoped access, no generic library
 - [ ] Confirmed provider result with remote ID; safe status/reconcile, no duplicate, scheduled work as supported
 - [ ] Wire cleanupCompletedBatch after all selected confirmed + scheduled retry for deleting state; manual completion endpoint owner-only

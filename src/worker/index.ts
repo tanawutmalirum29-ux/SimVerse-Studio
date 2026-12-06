@@ -8,7 +8,7 @@ export function createStudioWorker(keyResolver?: KeyResolver,providerFetch:Provi
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const url = new URL(request.url), path = url.pathname;
-      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"schedule-preview",ready:false,publishingEnabled:false });
+      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"queue-foundation",ready:false,publishingEnabled:false });
       try {
         const config = readConfig(env);
         if (!config || !env.DB) fail(503,"SETUP_REQUIRED","ระบบยังไม่ได้ตั้งค่า Access และฐานข้อมูล");

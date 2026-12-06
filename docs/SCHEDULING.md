@@ -41,3 +41,6 @@ Migration 0004 publication_plans: one atomic editable JSON snapshot with validat
 
 ## Required next
 Real source intake, one temporary R2 object per approved batch when necessary, quota and recovery, durable account IDs and per-target approval/metadata fields in new migrations, provider-native upload and scheduling, outbox/leases, Cron/Queue handlers, retry/reconcile/cancel, manual confirm, cleanup invocation and crash recovery, policy-approved real account tests. Do not enable Cron or publish until all gates pass. No real platform posting in this PR.
+
+## v0.1.6 execution ledger
+See [EXECUTION-QUEUE.md](EXECUTION-QUEUE.md). Migration 0005 and internal runner implement due-time claims, lease recovery, bounded not-sent retry, read-only reconciliation, confirmation-to-target sync and cleanup hooks. There is still no active job creation endpoint, live Cron/Queue, provider write adapter or source upload. Native preparation is a separate future path.
