@@ -42,7 +42,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 
 ## M4 — Analytics/inbox/AI (v0.5)
 - [ ] Per-channel metrics and freshness, comments, permitted Meta messages and revenue
-- [ ] AI caption/title/hashtag ideas; no video editor or third-party viewer data by default
+- [x] v0.1.9 local template-based caption/title/hashtag helper and manual text handoff; clone draft metadata without source or date (no AI API)
+- [ ] AI caption/title/hashtag ideas with explicit opt-in and server-side policy validation; no video editor or third-party viewer data by default
 - [ ] Alerts and history; keep only policy-permitted metadata; retention and revocation
 
 ## M5 — Production (v1.0)

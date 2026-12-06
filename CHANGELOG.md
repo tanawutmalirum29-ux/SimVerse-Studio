@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9-draft-assistant
+- ตัวช่วยจัดร่างตามหัวข้อและเหตุการณ์จริงที่เจ้าของกรอก แยกแพลตฟอร์ม, เติมเฉพาะช่องว่างโดยปริยาย, ไม่มี external AI
+- ปฏิทินแสดงข้อความพร้อมคัดลอก และใช้แผนเป็นต้นแบบคลิปใหม่โดยไม่คัดลอก source/วันเวลา/identity
+- ทดสอบ pure helper และ Chrome E2E เพิ่ม; no real publish or storage changes
+
 ## 0.1.8-short-content
 - เน้น Shorts/Reels/TikTok ไม่เกิน 90 วินาที, 9:16 เป็นคำแนะนำ, browser metadata inspection และคำเตือน Shorts >60s ลิขสิทธิ์
 - แยก field/limit ชื่อ, แคปชั่น, แฮชแท็ก, YouTube keyword tags; ตัวอย่างข้อความและคัดลอก, แชร์ข้อความข้ามช่องแบบแก้แยกได้

@@ -6,7 +6,7 @@ type DemoEnv={ASSETS?:{fetch(request:Request):Promise<Response>}};
 export default {
  async fetch(request:Request,env:DemoEnv):Promise<Response>{
   const path=new URL(request.url).pathname;
-  if(path==="/api/health"&&request.method==="GET")return json({service:"simverse-studio",stage:"short-content-preview",ready:true,mode:"demo",publishingEnabled:false});
+  if(path==="/api/health"&&request.method==="GET")return json({service:"simverse-studio",stage:"draft-assistant-preview",ready:true,mode:"demo",publishingEnabled:false});
   if(path==="/api/v1/me"&&request.method==="GET")return json({mode:"demo",workspace:{id:"demo",name:"พื้นที่ทดลองในเบราว์เซอร์",timezone:"Asia/Bangkok",role:"owner"},compose:{canPrepare:true,uploadEnabled:false},publishingEnabled:false});
   if(path==="/api"||path.startsWith("/api/"))return json({error:{code:"DEMO_ONLY",message:"หน้าเว็บทดลองไม่เชื่อมฐานข้อมูลหรือบัญชีจริง"}},503);
   if(!env.ASSETS||!["GET","HEAD"].includes(request.method))return json({error:{code:"NOT_FOUND",message:"ไม่พบหน้า"}},404);

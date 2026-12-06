@@ -3,7 +3,9 @@ import {platforms,platformInfo,type Platform} from "../core/platforms.ts";
 import {formatKinds,kindLabels,scheduleInfo,normalizePlan,validateFuture,toBangkokLocal,MAX_PLAN_DAYS,type FormatKind,type PlanTargetInput,type SavedPlan} from "../core/schedule.ts";
 import {MAX_SHORT_SECONDS,shortDefaults,checkSourceInfo,sourceWarnings,metadataPolicy,parseHashtags,parseKeywords,finalCaption,captionCost,hashtagsIn,keywordCost,validateMetadata,type SourceInfo} from "../core/short-video.ts";
 import {api,type Session} from "./api.ts";
-type Props={session:Session;editing:SavedPlan|null;onSaved:()=>void;onCancel:()=>void};
+import DraftAssistant from "./DraftAssistant.tsx";
+import type {DraftSeed,DraftSuggestions} from "../core/draft-assistant.ts";
+type Props={session:Session;editing:SavedPlan|null;seed:DraftSeed|null;assistantSeed:DraftSuggestions|null;onSaved:()=>void;onCancel:()=>void};
 type Entry={kind:FormatKind;title:string;caption:string;hashtags:string;keywords:string;localTime:string};
 const defaults=(p:Platform):Entry=>({kind:shortDefaults[p],title:"",caption:"",hashtags:"",keywords:"",localTime:""});
 const initialEntries=()=>Object.fromEntries(platforms.map(p=>[p,defaults(p)])) as Record<Platform,Entry>;
@@ -38,14 +40,16 @@ function MetadataEditor({p,entry,onChange}:{p:Platform;entry:Entry;onChange:(pat
  </section>
  </>;
 }
-export default function Compose({session,editing,onSaved,onCancel}:Props){
+export default function Compose({session,editing,seed,assistantSeed,onSaved,onCancel}:Props){
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[probe,setProbe]=useState<Probe|null>(null);
- const [chosen,setChosen]=useState<Platform[]>(editing?.targets.map(t=>t.platform)??[]);
- const [label,setLabel]=useState(editing?.label??""),[entries,setEntries]=useState(()=>{
-  const result=initialEntries();for(const t of editing?.targets??[])result[t.platform]={kind:t.kind,title:t.title,caption:t.caption,hashtags:(t.hashtags??[]).join(" "),keywords:(t.keywords??[]).join(", "),localTime:t.localTime??""};return result;
+ const [chosen,setChosen]=useState<Platform[]>((editing?.targets??seed?.targets)?.map(t=>t.platform)??(assistantSeed?[...platforms]:[]));
+ const [label,setLabel]=useState(editing?.label??seed?.label??""),[entries,setEntries]=useState(()=>{
+  const result=initialEntries();if(assistantSeed)for(const p of platforms){const t=assistantSeed[p];result[p]={...result[p],title:t.title,caption:t.caption,hashtags:t.hashtags.join(" "),keywords:t.keywords.join(", ")};}for(const t of editing?.targets??seed?.targets??[])result[t.platform]={kind:t.kind,title:t.title,caption:t.caption,hashtags:(t.hashtags??[]).join(" "),keywords:(t.keywords??[]).join(", "),localTime:t.localTime??""};return result;
  });
  const [sameTime,setSameTime]=useState(!editing),[commonTime,setCommonTime]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [sharedTitle,setSharedTitle]=useState(""),[sharedCaption,setSharedCaption]=useState(""),[sharedTags,setSharedTags]=useState("");
+ const [showAssistant,setShowAssistant]=useState(false);
+ function applySuggestions(values:DraftSuggestions,overwrite:boolean){setEntries(prev=>Object.fromEntries(platforms.map(p=>{const e=prev[p],s=values[p];return [p,chosen.includes(p)?{...e,title:overwrite||!e.title.trim()?s.title:e.title,caption:overwrite||!e.caption.trim()?s.caption:e.caption,hashtags:overwrite||!e.hashtags.trim()?s.hashtags.join(" "):e.hashtags,keywords:overwrite||!e.keywords.trim()?s.keywords.join(", "):e.keywords}:e];})) as Record<Platform,Entry>);setError("");}
  const intent=useRef<string|null>(null),inFlight=useRef(false),picker=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(!file){setUrl("");return;}const local=URL.createObjectURL(file);setUrl(local);return()=>URL.revokeObjectURL(local);},[file]);
  function toggle(p:Platform){setChosen(prev=>prev.includes(p)?prev.filter(x=>x!==p):[...prev,p]);}
@@ -102,6 +106,8 @@ export default function Compose({session,editing,onSaved,onCancel}:Props){
  <label htmlFor="shared-tags">แฮชแท็กร่วม (เลือกคำที่เกี่ยวข้อง)</label><input id="shared-tags" type="text" maxLength={4000} placeholder="#SimVerse #เกมจำลอง" value={sharedTags} onChange={e=>setSharedTags(e.target.value)}/>
  <button className="action" type="button" disabled={!sharedTitle.trim()&&!sharedCaption.trim()&&!sharedTags.trim()} onClick={()=>setEntries(prev=>Object.fromEntries(platforms.map(p=>[p,chosen.includes(p)?{...prev[p],...(sharedTitle.trim()&&metadataPolicy[p].titleLabel?{title:sharedTitle}:{}),...(sharedCaption.trim()?{caption:sharedCaption}:{}),...(sharedTags.trim()?{hashtags:sharedTags}:{})}:prev[p]])) as Record<Platform,Entry>)}>ใช้ข้อความร่วมกับทุกช่องที่เลือก</button><small>จะไม่เติมชื่อที่ Instagram/TikTok ไม่มี และไม่เติมแฮชแท็กที่ซ้ำกับแคปชั่น</small></fieldset>}
  </div></div>
+ {seed&&<p className="feedback" role="status">ใช้รายละเอียดจากแผนเดิมเท่านั้น · เลือกคลิปใหม่และวันเวลาใหม่ก่อนบันทึก</p>}
+ {chosen.length>0&&<div className="assistant-toggle"><button className="action" type="button" disabled={busy} aria-expanded={showAssistant} onClick={()=>setShowAssistant(v=>!v)}>{showAssistant?"ซ่อนตัวช่วยร่าง":"ช่วยจัดร่างชื่อ แคปชั่น และแฮชแท็ก"}</button>{showAssistant&&<DraftAssistant initialTopic={label} chosen={chosen} busy={busy} onApply={applySuggestions}/>}</div>}
  <div className="target-grid">{chosen.map(p=><fieldset className="target-editor" key={p} disabled={busy}><legend>{platformInfo[p].label}</legend>
  <label htmlFor={p+"-kind"}>ประเภทโพสต์</label><select id={p+"-kind"} value={entries[p].kind} onChange={e=>change(p,{kind:e.target.value as FormatKind})}>{formatKinds[p].map(k=><option key={k} value={k}>{kindLabels[k]}</option>)}</select>
  {!sameTime&&<><label htmlFor={p+"-time"}>วันและเวลา (ประเทศไทย)</label><input id={p+"-time"} type="datetime-local" min={minimum} max={maximum} value={entries[p].localTime} onChange={e=>change(p,{localTime:e.target.value})}/></>}
