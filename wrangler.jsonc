@@ -1,0 +1,15 @@
+{
+  "name": "simverse-studio",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  }
+  // No routes or real bindings in foundation. Provision separate staging resources
+  // and enforce owner auth before adding routes, credentials or production data.
+}
