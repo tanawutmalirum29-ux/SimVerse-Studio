@@ -1,11 +1,10 @@
 import type { Platform, Capability } from "../core/platforms.ts";
-// Planned typed boundary. Implement one adapter per provider with reviewed scopes.
-// Never pass OAuth credentials to the browser, queue message or log.
+// Planned server-only adapter. No persistent asset library or media variants.
 export type PublishIntent = Readonly<{
+  batchId: string;
   targetId: string;
   accountId: string;
-  assetId: string;
-  variantId: string;
+  temporaryMediaKey: string | null; // provider-specific upload session or transient source only
   title: string;
   caption: string;
   scheduledAt: string | null;
@@ -23,8 +22,6 @@ export interface PlatformAdapter {
   readonly platform: Platform;
   discoverCapabilities(accountId: string): Promise<readonly Capability[]>;
   validate(intent: PublishIntent): Promise<readonly string[]>;
-  // Server must persist attempt/operation IDs and acquire a lease before calling.
   publish(intent: PublishIntent): Promise<RemoteOutcome>;
-  // Read-only reconciliation; never blindly re-upload when outcome is unknown.
   reconcile(intent: PublishIntent, remoteOperationId?: string): Promise<RemoteOutcome>;
 }

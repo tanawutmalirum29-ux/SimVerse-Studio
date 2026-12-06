@@ -1,53 +1,35 @@
-# Architecture
+# Architecture — publish-first, no media library
 
-Decision date: 2026-12-06. ใช้ React + TypeScript + Vite และ Cloudflare เพื่อลดการดูแลระบบ โดยแยก deployment จาก SimVerse Creator. ทุก service ต่อไปนี้คือแผน ไม่ได้ provision จาก commit นี้
+Decision: manual source file selection, temporary-only media when required. Keep Creator independent. React/TypeScript/Vite + Cloudflare Worker; D1 stores identities, configuration, post/target states and metrics, not video bytes. Access + D1 sufficient for current preview. R2/Queue/Cron/social app secrets are NOT required to open preview; provision only for real feature needs.
 
 ```mermaid
 flowchart TD
-  C[SimVerse Creator] -->|signed transfer / local file| U[Private Studio UI]
-  U -->|same origin HTTPS| A[Authenticated Worker API]
-  A --> D[(D1 metadata)]
-  U -->|short-lived signed multipart upload| R[(Private R2)]
-  A --> Q[Queues: IDs only]
-  S[Cron scheduler / outbox] --> Q
-  Q --> J[Leased job runner]
-  J --> P[Reviewed platform adapters]
-  P --> Y[YouTube]
-  P --> M[Facebook / Instagram]
-  P --> T[TikTok Business only if approved]
-  W[Verified webhooks / polling] --> J
-  Q --> F[Isolated media worker / FFmpeg]
-  F --> R
-  J --> D
+ U[User downloads from SimVerse] --> B[Browser file picker / local preview]
+ B --> A[Private authenticated Worker]
+ A --> D[(D1 post metadata)]
+ A --> P[Provider adapters: native upload where possible]
+ A -. if necessary .-> T[(Private temporary object)]
+ T --> P
+ P --> Y[Selected social channels]
+ Y --> R[Verified status or owner manual confirmation]
+ R --> D
+ D --> C{Every selected destination confirmed?}
+ C -->|yes| X[Delete temporary bytes, keep post history]
+ C -->|no| H[Retain for retry / review]
 ```
 
-## Boundaries
-- dashboard: view model, forms, local validation, never provider secrets; server authoritative
-- Worker API: auth/session, workspace scope, CSRF, rate limit, validation, metadata CRUD, multipart sign/complete
-- core: platform capability gates, publish states, validation, idempotency; pure code tested independently
-- adapters: provider-specific scopes, refresh, media constraints, upload lifecycle, error mapping, rate-limit, analytics/comments/messages. No common API assumption; capability discovery per account
-- D1: metadata, snapshots, targets, leases, attempts, audit, durable outbox; not media blobs
-- R2: private original/variants, thumbnails, signed access TTL; no public bucket
-- Queues: references only; at-least-once delivery, dead-letter queue, bounded retries
-- Cron: select due targets in UTC, atomic state+outbox write, claim lease, enqueue dedup; poll recovery jobs; scheduler is not an exact-to-second guarantee
-- Media worker: isolated FFmpeg/container for heavyweight encoding, no arbitrary URL fetch, resource/time/codec limits. Browser processing for light trim only
-- Durable Objects optional for account-wide serialization/token refresh and quota coordination when DB lease alone insufficient
-- Secrets stored as runtime bindings; OAuth grant tokens encrypted with key version; isolated staging/production credentials
+## Publishing
+1. Validate file/metadata and selected account capability; owner approves immutable snapshot of destinations. Do not transmit before approval.
+2. Prefer provider-native sessions/direct streaming when compatible. If needed stage private temporary bytes per batch under server-generated pending/workspace/batch/source.mp4. Never provide general list/download or long-lived public link. Short-lived narrowly scoped provider fetch URL only when required. No variant copies or central asset ID.
+3. Store durable job/intent ID, provider upload/session ID, quota, lease and attempt before side effect. Queue contains IDs only; check auth/grant and approval again at execution.
+4. Provider accepted/uploaded/processing/scheduled does NOT equal posted. Confirm remote post ID and publication status; timeout -> read-only reconciliation. Manual completion must be explicit authenticated owner attestation; record it separately.
+5. Seal destination set (one target per platform in initial model); cannot add/remove or regress confirmed destinations. Count selected targets only; partial results retained.
+6. cleanupCompletedBatch atomically checks sealed batch, correct tenant/key, expected destination count and every confirmed result. Calls idempotent delete on private temporary object, then clears its key and records deletion timestamp. Crash after delete is safe to retry; keep history and remote IDs.
+7. Future executor invokes cleanup after completion, and cron retries deleting state. The helper and migration are tested in SQLite/mock storage; no upload executor or cron is wired in preview.
+8. Failure/unconfirmed/manual pending keeps bytes; explicit abandonment/cancel/expiry and orphan recovery require a separate owner-visible workflow and tests before staging upload. No unconditional time-based deletion of active jobs.
 
-## Publishing sequence
-1. Upload original to private R2; validate final size, content type, checksum server-side (do not trust client hash), mark ready.
-2. Generate variant or use eligible original; snapshot provider metadata, account ID, asset version, content disclosure/visibility, planned time and owner approval.
-3. Persist target + intent key + outbox atomically. Editing after approval invalidates previous snapshot and approval; avoid concurrent publishing.
-4. Scheduler leases due target using CAS/version; consumer verifies grant, approval hash, lease and quota again before side effect.
-5. Persist attempt and any provider upload/session ID; only send once per intent. Persist accepted operation ID immediately; if timeout/lost response, mark reconcile.
-6. Poll verified remote status or signed webhook. Only mark published with confirmed remote post ID. Retry only when upstream confirms not created or request definitely never sent.
-7. Notify per target; keep partial successes; never re-upload already successful channels.
+## Scheduling
+Provider-native schedule where valid, else durable due-time worker; if provider still needs original at due time, temporary bytes must remain accessible until confirmed. No schedule while missing source/permissions. UTC + Asia/Bangkok. Do not require R2 unless asynchronous/provider-fetch path needs it. No live publish until scope, privacy, quotas, auth and all release gates tested.
 
-## Scheduling semantics
-YouTube native publishAt where valid; other channels use server-managed due-time tasks or provider native scheduling where available and permitted. Re-check before posting. TikTok manual when unapproved. Store UTC plus displayed timezone; late-job policy: show delay and require review for configurable stale approvals. Cancel only before irreversible side effect; uncertain cancel is reconcile, not success.
-
-## Deployment
-Separate staging/prod Worker, R2, D1, queue/DLQ, app credentials and domains; no production routes in foundation. Cloudflare Access (or equivalent identity) AND verified server-side membership. Verify direct origin is protected. No deployment until auth+review gates. See OPERATIONS.
-
-## Scalability
-Pagination/cursor sync; provider-specific rate limits; retry after bounded jitter; cache non-sensitive data with provenance and refresh rules; no arbitrary 3rd-party data retention. Media lifecycle rules and budget alerts. Start small and measure before adding services.
+## Security and deployment
+Same-origin Access JWT and D1 membership; exact Origin on mutations; no public static route bypass. Separate staging credentials/resources. No public media bucket. Direct origin protected. Future private temp binding with dedicated prefix and short-lived fetch, per-workspace quota, lifecycle cleanup only for proven abandoned/orphan data. No social credentials or data in Git. Separate provider adapters and policy gates.

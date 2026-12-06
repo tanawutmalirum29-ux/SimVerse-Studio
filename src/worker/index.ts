@@ -1,16 +1,14 @@
 import type { Env } from "./bindings.ts";
 import { readConfig, verifyIdentity, membership, sameOriginMutation, type KeyResolver } from "./auth.ts";
 import { errorResponse, fail, json } from "./http.ts";
-import { downloadAsset, importAsset, listAssets, MAX_PREVIEW_BYTES } from "./media.ts";
 
 export function createStudioWorker(keyResolver?: KeyResolver) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const url = new URL(request.url), path = url.pathname;
-      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"private-preview",ready:false,publishingEnabled:false });
+      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"posting-preview",ready:false,publishingEnabled:false });
       try {
         const config = readConfig(env);
-        // No dev impersonation, no default owner, no public static assets through the Worker.
         if (!config || !env.DB) fail(503,"SETUP_REQUIRED","ระบบยังไม่ได้ตั้งค่า Access และฐานข้อมูล");
         if (url.origin !== config.origin) fail(403,"FORBIDDEN","ไม่อนุญาตให้เข้าถึงผ่านโดเมนนี้");
         const subject = await verifyIdentity(request,config,keyResolver);
@@ -20,13 +18,10 @@ export function createStudioWorker(keyResolver?: KeyResolver) {
         if (!sameOriginMutation(request,config)) fail(403,"ORIGIN_DENIED","คำขอไม่ได้มาจากเว็บไซต์ที่ได้รับอนุญาต");
         if (path === "/api/v1/me" && request.method === "GET") return json({
           workspace:{id:member.id,name:member.name,timezone:member.timezone,role:member.role},
-          media:{available:!!env.MEDIA,canImport:!!env.MEDIA && env.ENABLE_PREVIEW_UPLOAD==="true" && member.role!=="viewer",maxBytes:MAX_PREVIEW_BYTES},
+          compose:{canPrepare:member.role!=="viewer",uploadEnabled:false},
           publishingEnabled:false
         });
-        if (path === "/api/v1/assets" && request.method === "GET") return await listAssets(env,member,url);
-        if (path === "/api/v1/assets/import" && request.method === "POST") return await importAsset(request,env,member,url);
-        const download = /^\/api\/v1\/assets\/([a-zA-Z0-9_-]{1,80})\/download$/.exec(path);
-        if (download && request.method === "GET") return await downloadAsset(env,member,download[1]);
+        // No library, upload, delete or publishing API exists in this preview.
         if (path === "/api" || path.startsWith("/api/")) fail(503,"FEATURE_DISABLED","ฟังก์ชันนี้ยังไม่เปิดใช้งาน");
         if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
           const asset = await env.ASSETS.fetch(request);
@@ -34,7 +29,7 @@ export function createStudioWorker(keyResolver?: KeyResolver) {
           headers.set("Cache-Control","private, no-store");
           headers.set("X-Content-Type-Options","nosniff");
           headers.set("Referrer-Policy","no-referrer");
-          headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+          headers.set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
           return new Response(asset.body,{status:asset.status,headers});
         }
         fail(404,"NOT_FOUND","ไม่พบหน้า");

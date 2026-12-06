@@ -1,32 +1,17 @@
-# Operations & test strategy
+# Operations
 
-## Environments / deployment
-Local: npm install (initial scaffold), npm run dev, npm run check. Generate and commit lockfile after dependency verification; CI npm ci thereafter. Staging: separate Worker, R2 bucket, D1 DB, Queue and DLQ, optional media worker; only approved test account or mock providers. Add bindings via reviewed wrangler config and secrets through dashboard/CLI. Keep workers.dev and preview disabled until secure routing; protect custom domain and all direct origin paths; verify auth before adding sensitive data. Production: manual release gate, separate credentials, explicit provider feature flags, approved use-case scopes and rollback. No deployment from foundation CI.
+Preview setup: Cloudflare Worker + Access + D1, no R2/Queue/FFmpeg or production route required. Local Node 22+, npm install and npm run check; lockfile review remains. See STAGING.md. CI only, no auto deployment. Keep staging and production isolated; no secrets in repository.
 
-## Test matrix
-| Layer | Coverage |
-|---|---|
-| unit | capability denial, transitions, intent key, validation, time conversion, backoff and error taxonomy |
-| DB | migrations, FK/uniqueness, tenant isolation, lease fencing, outbox consistency, backup restore |
-| API | auth JWT/session, CSRF, OAuth state/replay, validation, rate limit, idempotency, signed upload |
-| adapters | fixture-based upload/status/refresh, timeout after remote acceptance, quota, revoke, pagination; no actual provider requests from CI |
-| queue | duplicate delivery, crash after remote call, restart, DLQ, retry cap, outbox recovery, cancel race |
-| webhook | valid/invalid signature, replay, out-of-order events, unknown account |
-| E2E | import/preview/approve/schedule, manual TikTok, partial success, mobile/iPad landscape, keyboard/accessibility, errors and stale metrics |
-| live smoke | explicitly approved sandbox/test content, no automatic public posts; verify external ID/status and feature flags |
+## Test gates
+- JWT issuer/audience/signature/expiry, workspace isolation, role, exact origin, direct asset route denial.
+- Local file picker and video preview; confirm no network byte upload or local persistence. Desktop/iPad/mobile and accessibility testing pending.
+- SQLite migrations; sealed destination count, immutable confirmed states, cross-workspace constraints, correct temporary key.
+- Cleanup tests: all selected confirmed deletes bytes, unselected not required, accepted/processing/unknown/failed/cancelled/scheduled keeps bytes, manual owner confirmation, idempotent retry after delete failure, no wrong workspace or object. Real D1/storage tests needed before enablement.
+- Future real upload: provider format/size checks, bounded streaming/multipart, retries, checksum/ownership, quota, signed fetch where required, queue duplicates, unknown outcome/reconciliation, account revoked, partial success, no duplicate posts.
+- Real posting only after owner approval, test account and applicable review. No unsupported provider capabilities.
 
-## Monitoring
-Record correlation ID, workspace opaque ID, target/attempt ID, state, duration, sanitized error code, provider rate-limit metadata; never raw tokens/PII. Metrics: queue lag, due-to-start delay, publish confirmations, reconcile count/age, duplicate suppression, OAuth refresh errors, storage usage, media job resource usage, provider quota. Alert for DLQ, permission revocation, stuck processing, unusual publishing, cost. Set actual SLOs after staging measurements (initial target scheduler p95 within 2 minutes when provider available; not a guarantee).
+## Recovery and monitoring
+Show per-channel status, confirmed remote IDs, last attempt, cleanup pending/complete, and errors without tokens or signed URLs. Unknown result -> reconcile, never retry blindly. Delete failure -> leave deleting state and retry idempotently; retain history. Monitor age of pending and deleting batches, temporary bytes and quotas; alerts before capacity. Do not apply unconditional short lifecycle expiry to active/scheduled/failed jobs. Implement explicit owner abandonment/orphan reconciliation and policy before enabling staged uploads. Never remove local files or remote posts.
 
-## Recovery
-- Unknown remote outcome: stop retries, inspect status via permitted API, mark confirmed or require operator review; do not resubmit blindly.
-- Provider outage: pause adapter, keep drafts/queue, backoff, notify; resume with freshness/approval validation.
-- Expired credentials: block queue, ask owner to reauthorize; do not retry forever.
-- DLQ: inspect sanitized metadata, recover only with verified side-effect status; preserve attempt history.
-- Data incident: disable write flags, revoke/rotate keys, review logs, restore verified backup, follow notification obligations.
-- Deploy rollback: disable publishing, preserve DB/outbox and remote IDs, deploy compatible previous commit or forward fix, validate reconciliation before resuming.
-
-## Cost and capacity
-Start with Cloudflare usage-based services; estimate R2 stored GB-month, write/read requests, queue operations, Worker CPU, D1 rows, container encode minutes, AI usage. Pricing/limits must be verified on deployment day; no cost guarantees in repo. Cap asset size/count and AI/monthly compute, cleanup aborted multipart/expired variants, track storage budget, alert before limits. Never put large video bytes into queue or D1.
-
-References: https://developers.cloudflare.com/workers/ ; https://developers.cloudflare.com/r2/ ; https://developers.cloudflare.com/d1/ ; https://developers.cloudflare.com/queues/ ; https://developers.cloudflare.com/workers/configuration/cron-triggers/
+## Cost
+Initial setup avoids permanent media charges and video processing service. If temp storage is necessary, minimize GB-hours/requests; cap bytes and pending jobs, add cleanup/recovery and monitor before upload. Platform credentials and quotas remain separate. Verify current prices/limits when provisioning.

@@ -1,63 +1,45 @@
 # SimVerse Studio
 
-ศูนย์บริหารคอนเทนต์ SimVerse สำหรับ YouTube, Facebook Page, Instagram และ TikTok — ภาษาไทยเป็นหลัก
+หลังบ้านบริหารช่อง SimVerse สำหรับ YouTube, Facebook Page, Instagram และ TikTok — ภาษาไทยเป็นหลัก
 
-> สถานะ: v0.1.1-private-preview (โค้ดระบบส่วนตัวและคลัง MP4 ระยะทดลอง) ยังไม่เชื่อมบัญชีจริง ไม่เก็บ Token จริง ไม่เผยแพร่โพสต์ ไม่เปิดบริการ production และไม่แสดงสถิติจำลองเป็นสถิติจริง
+> v0.1.2-posting-preview: ระบบยืนยันตัวตนและหน้าสร้างโพสต์ระยะทดลอง ไม่ใช่ production. ยังไม่ provision Cloudflare, เชื่อมบัญชี, อัปโหลดไปแพลตฟอร์ม หรือลบไฟล์จริง
+
+## แนวทางใหม่: ไม่ทำคลังวิดีโอกลาง
+1. เจ้าของดาวน์โหลด MP4 จาก SimVerse ลงเครื่องเอง
+2. เลือกไฟล์ในหน้าสร้างโพสต์ เลือกช่องและเตรียมข้อความ
+3. เมื่อเชื่อม API แล้ว จึงส่งไปยังช่องที่เลือก (ตั้งเวลาได้ตามความสามารถของแต่ละ API)
+4. ถ้าต้องพักไฟล์เพื่อส่งหลายช่อง/รอเวลา ใช้พื้นที่ส่วนตัวชั่วคราวต่อหนึ่ง batch เท่านั้น
+5. ลบไฟล์พักอัตโนมัติหลังทุกปลายทางที่เลือกยืนยันสำเร็จ หรือเจ้าของยืนยันเองสำหรับช่อง manual; ไม่ถือว่า accepted/processing/timeout คือสำเร็จ
+6. เก็บเฉพาะประวัติงาน ข้อมูลโพสต์และสถิติที่นโยบายอนุญาต ไม่ลบไฟล์ต้นฉบับในอุปกรณ์หรือโพสต์บนแพลตฟอร์ม
+
+ไม่มีคลังไฟล์ถาวร, ปุ่มส่งจากเกม, media variants, ระบบตัดต่อ/แปลงไฟล์ หรือ FFmpeg ในขอบเขตปัจจุบัน. งานค้าง/ล้มเหลวต้องเก็บไฟล์ชั่วคราวเพื่อแก้ไขและมีการเตือน; ไม่กำหนด TTL ลบงานค้างโดยพลการ.
 
 ## เริ่มต้น
-ต้องใช้ Node.js 22+ และ npm
-
+Node.js 22+.
 ```sh
 npm install
 npm run dev
 npm run check
 ```
+Local Vite เป็น UI ไม่มีบัญชีจริง; Worker ต้องตั้งค่า Cloudflare Access และ D1 ก่อนใช้งาน. สำหรับ preview ไม่ต้องตั้งค่า R2. ดู [STAGING.md](docs/STAGING.md). ยังไม่มี lockfile ที่ตรวจสอบแล้ว; สร้างและ commit ก่อน production.
 
-- `npm run dev` เปิดหน้าต้นแบบบน Vite
-- `npm run typecheck` ตรวจ TypeScript
-- `npm test` ทดสอบสถานะงานและการปิดสิทธิ์โดยปริยาย
-- `npm run build` สร้างไฟล์ frontend
-- `npm run check` ตรวจทั้งสามอย่าง
-- `npx wrangler dev` เปิด Worker แบบปิดโดยปริยาย; ใช้ docs/STAGING.md สำหรับ staging
-- ยังไม่มี lockfile ในชุดเริ่มต้น: สร้างและ commit package-lock.json หลังติดตั้งและตรวจ dependency จริง แล้วเปลี่ยน CI เป็น npm ci ก่อน production
+## สถานะและเอกสาร
+- [PRODUCT](docs/PRODUCT.md) UX และขอบเขต
+- [ARCHITECTURE](docs/ARCHITECTURE.md) โครงสร้างระบบและ lifecycle ไฟล์ชั่วคราว
+- [PLATFORMS](docs/PLATFORMS.md) สิทธิ์/ข้อจำกัด API
+- [ROADMAP](docs/ROADMAP.md) แผนพัฒนา
+- [STAGING](docs/STAGING.md) ตั้งค่าเว็บขั้นต่ำ
+- [DATA-MODEL](docs/DATA-MODEL.md), [API-CONTRACT](docs/API-CONTRACT.md), [API-PREVIEW](docs/API-PREVIEW.md)
+- [SECURITY](docs/SECURITY.md), [OPERATIONS](docs/OPERATIONS.md)
+- [CREATOR-INTEGRATION](docs/CREATOR-INTEGRATION.md) manual import เท่านั้น
+- [CHANGELOG](CHANGELOG.md)
 
-## เอกสารหลัก
-| เอกสาร | เนื้อหา |
-|---|---|
-| [PRODUCT](docs/PRODUCT.md) | ขอบเขตผลิตภัณฑ์และ UX ทุกหน้าจอ |
-| [ARCHITECTURE](docs/ARCHITECTURE.md) | โครงสร้าง Worker, storage, queue, connector |
-| [PLATFORMS](docs/PLATFORMS.md) | API, สิทธิ์, เงื่อนไขและ fallback ของทั้ง 4 แพลตฟอร์ม |
-| [ROADMAP](docs/ROADMAP.md) | งานตาม milestone, dependency และเกณฑ์รับงาน |
-| [SECURITY](docs/SECURITY.md) | Auth, Token, ข้อมูลผู้ชม, App Review |
-| [DATA-MODEL](docs/DATA-MODEL.md) | Entity, migration และ idempotency |
-| [API-CONTRACT](docs/API-CONTRACT.md) | สัญญา API ที่เสนอและ error codes |
-| [CREATOR-INTEGRATION](docs/CREATOR-INTEGRATION.md) | เชื่อมคลิปจาก SimVerse โดยไม่กระทบเกม |
-| [OPERATIONS](docs/OPERATIONS.md) | Deploy, monitoring, recovery, test matrix, ต้นทุน |
-| [STAGING](docs/STAGING.md) | ตั้งค่า Access, D1/R2 และตรวจรับ private preview |
-| [CHANGELOG](CHANGELOG.md) | ประวัติเวอร์ชัน |
+`src/dashboard/` หน้าสร้างโพสต์, `src/worker/` ยืนยันสิทธิ์และ helper ลบไฟล์เมื่อครบเงื่อนไข, `src/core/` กฎเผยแพร่, `migrations/` schema, `tests/` ชุดทดสอบ, `.github/workflows/` CI ไม่ deploy อัตโนมัติ
 
-## โครงสร้าง
-```
-src/dashboard/             React + TypeScript UI ภาษาไทย (ต้นแบบ)
-src/core/                  กฎความสามารถและ state machine
-src/platforms/             สัญญา adapter (ยังไม่มี API จริง)
-src/worker/                Worker Access JWT + DB membership + private media preview; ปิด API อื่น
-migrations/                SQL migrations 0001–0002; ยังไม่ apply production
-tests/                     unit tests
-docs/                      สถาปัตยกรรม ข้อกำหนด และ roadmap
-.github/workflows/         CI; ไม่ deploy อัตโนมัติ
-```
-
-## หลักการที่ห้ามละเมิด
-1. ใช้ API ทางการเท่านั้น ไม่เก็บรหัสผ่านโซเชียล ไม่ใช้ scraping หรือ browser bot หลบข้อกำหนด
-2. การเชื่อมบัญชีและอนุมัติแอปเป็นคนละเรื่อง; UI ต้องสะท้อนสิทธิ์จริง
-3. โพสต์หนึ่งรายการต่อหนึ่งบัญชีต่อหนึ่งคำสั่งที่ผู้ใช้อนุมัติ; ไม่ retry แบบสุ่มหลัง timeout
-4. วิดีโอต้นฉบับไม่ถูกทำลาย และไม่บังคับเกมเปลี่ยน orientation
-5. เว็บหลังบ้านเป็น private แม้ source code เป็น public; ห้ามนำข้อมูลบัญชี/secret ลง Git
-6. แยกสถิติรายแพลตฟอร์มและระบุวันที่อัปเดต ไม่สร้างยอดรวมที่ขัดนโยบาย
-7. Feature ที่ยังไม่รองรับแสดงเหตุผล ไม่แสดงปุ่มที่หลอกว่าใช้งานได้
-
-ชื่อผลิตภัณฑ์: SimVerse Studio. ตัวผลิตวิดีโอ SimVerse เดิมยังทำงานเป็นระบบแยกกัน
-
-## Private preview
-ดู [STAGING.md](docs/STAGING.md) ก่อน provision จริง. Worker ตรวจ JWT และสิทธิ์สมาชิก; คลังกำหนด 16 MiB/MP4 สำหรับทดลองเท่านั้น ต้องเปิด feature flag และตั้งค่า Access, D1, R2 ก่อนใช้งาน ไม่ใช่ release production. Local Vite ไม่มี backend/auth จริงและไม่แสดงข้อมูลส่วนตัว
+## กฎสำคัญ
+- เว็บ private แม้ source เป็น public; ไม่เก็บ password/token ใน frontend/Git
+- ไม่สร้าง library ใหม่ ไม่โหลดคลิปกลับจาก provider ไม่เก็บสำเนาถาวร
+- ใช้ official API; TikTok manual โดยปริยายจนได้รับ Business API ตรง use case
+- โพสต์จริงต้องมี approval, idempotency, reconcile และตรวจสถานะ provider
+- ไม่ลบไฟล์พักก่อนทุกปลายทางที่เลือกสำเร็จ; cleanup ทำซ้ำได้และไม่แตะโพสต์หรือไฟล์ในเครื่อง
+- ไม่มี fake metrics; แยกสถิติตามแพลตฟอร์มและนโยบาย

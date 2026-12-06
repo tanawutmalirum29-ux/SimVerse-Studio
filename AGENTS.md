@@ -14,3 +14,5 @@
 - ห้ามใช้ fake metrics หรือรายงานว่าเผยแพร่สำเร็จหาก upstream ไม่ยืนยัน
 - ปรับ docs/PLATFORMS.md ทุกครั้งที่พบการเปลี่ยนนโยบาย/API
 - แยกการทดลองและงาน production; อย่าเปลี่ยน SimVerse เดิมโดยปริยาย
+
+- Owner scope: no permanent clip library, no auto-transfer from Creator, no editing/FFmpeg service; manual file selection. Add temporary storage only if required for approved publication. Never delete temp bytes until all sealed selected destinations are provider-confirmed or manual owner-attested. Keep metadata; no local-file/social-post deletion. Cleanup helper is not live until integrated with executor and retry scheduler. Explicit abandon/orphan policy required before accepting bytes.
