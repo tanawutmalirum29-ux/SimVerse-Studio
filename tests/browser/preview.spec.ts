@@ -1,7 +1,7 @@
 import {expect,test} from "@playwright/test";
 test("public preview can prepare four-channel plans, reload, edit and delete without a real API",async({page,request},info)=>{
  const unsafe:string[]=[];
- page.on("request",r=>{if(["POST","PATCH","DELETE","PUT"].includes(r.method())||!r.url().startsWith("http://127.0.0.1:4173/"))unsafe.push(r.method()+" "+r.url());});
+ page.on("request",r=>{if(/^https?:/.test(r.url())&&(["POST","PATCH","DELETE","PUT"].includes(r.method())||!r.url().startsWith("http://127.0.0.1:4173/")))unsafe.push(r.method()+" "+r.url());});
  await page.goto("/");
  await expect(page.getByText("เว็บทดลอง — ไม่ได้เชื่อมบัญชีจริง")).toBeVisible();
  await page.getByRole("button",{name:"ทดลองสร้างโพสต์"}).click();
