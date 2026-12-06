@@ -3,6 +3,7 @@ import {createRoot} from "react-dom/client";
 import {platforms,platformInfo} from "../core/platforms.ts";
 import {api,type Session} from "./api.ts";
 import Compose from "./Compose.tsx";
+import YouTubeAccount from "./YouTubeAccount.tsx";
 import "./styles.css";
 const pages=[
  ["ภาพรวม","ตรวจสอบสถานะช่องและงานทั้งหมด"],["สร้างโพสต์","เลือกไฟล์จากเครื่องและปลายทาง"],["ปฏิทิน","กำหนดเวลาเผยแพร่และติดตามคิว"],
@@ -11,7 +12,7 @@ const pages=[
  ["แจ้งเตือน","เหตุการณ์และงานที่ต้องดำเนินการ"],["บัญชีและความปลอดภัย","การยืนยันตัวตนและสิทธิ์การเข้าถึง"]
 ] as const;
 function App(){
- const [active,setActive]=useState(0);
+ const [active,setActive]=useState(()=>new URL(location.href).searchParams.has('youtube')?10:0);
  const [session,setSession]=useState<Session|null>(null);
  const [checking,setChecking]=useState(true);
  const [error,setError]=useState("");
@@ -23,11 +24,11 @@ function App(){
  }
  useEffect(()=>{void refresh();},[]);
  return <div className="layout"><aside className="sidebar"><header><span className="logo">SV</span><div><strong>SimVerse Studio</strong><small>ศูนย์บริหารคอนเทนต์</small></div></header>
- <nav aria-label="เมนูหลัก">{pages.map(([label],i)=><button key={label} type="button" aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}>{label}</button>)}</nav><footer>v0.1.2-posting-preview</footer></aside>
+ <nav aria-label="เมนูหลัก">{pages.map(([label],i)=><button key={label} type="button" aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}>{label}</button>)}</nav><footer>v0.1.3-youtube-preview</footer></aside>
  <main><div className="top"><div><small>{session?session.workspace.name:"พื้นที่ทำงาน / ต้นแบบ"}</small><h1>{pages[active][0]}</h1><p>{pages[active][1]}</p></div><span className="status">{session?"ยืนยันสิทธิ์แล้ว":"ยังไม่ยืนยันสิทธิ์"}</span></div>
- <section className="notice" role="status"><strong>{checking?"กำลังตรวจสอบการเข้าสู่ระบบ":session?"พื้นที่ทำงานส่วนตัว · "+session.workspace.role:"ยังไม่ได้เข้าสู่ระบบหลังบ้าน"}</strong><p>{session?"ไม่มีคลังวิดีโอถาวร การเชื่อมบัญชีและเผยแพร่ยังปิดอยู่":checking?"รอตรวจสอบสถานะ":error}</p>{!checking&&!session&&<button className="action" onClick={()=>void refresh()}>ตรวจสอบอีกครั้ง</button>}</section>
+ <section className="notice" role="status"><strong>{checking?"กำลังตรวจสอบการเข้าสู่ระบบ":session?"พื้นที่ทำงานส่วนตัว · "+session.workspace.role:"ยังไม่ได้เข้าสู่ระบบหลังบ้าน"}</strong><p>{session?"ไม่มีคลังวิดีโอถาวร · เตรียมเชื่อม YouTube แบบอ่านข้อมูล · การเผยแพร่ยังปิดอยู่":checking?"รอตรวจสอบสถานะ":error}</p>{!checking&&!session&&<button className="action" onClick={()=>void refresh()}>ตรวจสอบอีกครั้ง</button>}</section>
  {session&&<div hidden={active!==1}><Compose session={session}/></div>}
- {active===1?(session?null:<section className="empty"><h2>กรุณาเข้าสู่ระบบก่อนเตรียมโพสต์</h2></section>):active===0||active===10?<><h2>สถานะการเชื่อมต่อ</h2><div className="cards">{platforms.map(p=><article key={p} className="card"><div className="card-header"><h3>{platformInfo[p].label}</h3><span className="status">ยังไม่เชื่อม</span></div><p>{platformInfo[p].detail}</p><div className="metric">— <small>ไม่มีข้อมูล</small></div></article>)}</div></>:<section className="empty"><h2>ยังไม่เปิดใช้งาน</h2><p>ฟังก์ชันนี้จะเปิดเมื่อมี Backend สิทธิ์ API และการทดสอบครบถ้วน</p></section>}
+ {active===1?(session?null:<section className="empty"><h2>กรุณาเข้าสู่ระบบก่อนเตรียมโพสต์</h2></section>):active===0||active===10?<><h2>สถานะการเชื่อมต่อ</h2><div className="cards">{platforms.map(p=>p==="youtube"&&session?<YouTubeAccount key={p} session={session}/>:<article key={p} className="card"><div className="card-header"><h3>{platformInfo[p].label}</h3><span className="status">ยังไม่เชื่อม</span></div><p>{platformInfo[p].detail}</p><div className="metric">— <small>ไม่มีข้อมูล</small></div></article>)}</div></>:<section className="empty"><h2>ยังไม่เปิดใช้งาน</h2><p>ฟังก์ชันนี้จะเปิดเมื่อมี Backend สิทธิ์ API และการทดสอบครบถ้วน</p></section>}
  </main></div>;
 }
 const root=document.getElementById("root");if(!root)throw new Error("Missing application root");createRoot(root).render(<React.StrictMode><App/></React.StrictMode>);

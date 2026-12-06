@@ -12,6 +12,10 @@ export type Env = {
   ACCESS_ISSUER?: string;
   ACCESS_AUD?: string;
   WORKSPACE_ID?: string;
+  ENABLE_YOUTUBE_READ?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  YOUTUBE_TOKEN_KEY_HEX?: string;
 };
 // Future private temporary storage only, not a binding required by the web preview.
 // Its delete operation must be idempotent (deleting an absent object succeeds).

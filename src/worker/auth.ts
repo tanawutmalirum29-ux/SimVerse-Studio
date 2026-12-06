@@ -44,7 +44,8 @@ export async function membership(env: Env, config: Config, subject: string): Pro
   return row;
 }
 export function sameOriginMutation(request: Request, config: Config): boolean {
-  // GET/HEAD must stay read-only; for every unsafe method require exact Origin.
+  // GET/HEAD are read-only except the OAuth callback, which verifies a one-time
+  // state bound to the authenticated owner; unsafe methods require exact Origin.
   if (request.method === "GET" || request.method === "HEAD") return true;
   return request.headers.get("Origin") === config.origin &&
     (!request.headers.has("Sec-Fetch-Site") || request.headers.get("Sec-Fetch-Site") === "same-origin");

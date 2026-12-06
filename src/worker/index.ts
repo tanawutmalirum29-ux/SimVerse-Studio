@@ -1,12 +1,13 @@
 import type { Env } from "./bindings.ts";
 import { readConfig, verifyIdentity, membership, sameOriginMutation, type KeyResolver } from "./auth.ts";
 import { errorResponse, fail, json } from "./http.ts";
+import {youtubeStatus,youtubeConnect,youtubeCallback,youtubeDisconnect,type ProviderFetch} from "./youtube.ts";
 
-export function createStudioWorker(keyResolver?: KeyResolver) {
+export function createStudioWorker(keyResolver?: KeyResolver,providerFetch:ProviderFetch=(url,init)=>fetch(url,init)) {
   return {
     async fetch(request: Request, env: Env): Promise<Response> {
       const url = new URL(request.url), path = url.pathname;
-      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"posting-preview",ready:false,publishingEnabled:false });
+      if (path === "/api/health" && request.method === "GET") return json({ service:"simverse-studio",stage:"youtube-read-preview",ready:false,publishingEnabled:false });
       try {
         const config = readConfig(env);
         if (!config || !env.DB) fail(503,"SETUP_REQUIRED","ระบบยังไม่ได้ตั้งค่า Access และฐานข้อมูล");
@@ -21,7 +22,11 @@ export function createStudioWorker(keyResolver?: KeyResolver) {
           compose:{canPrepare:member.role!=="viewer",uploadEnabled:false},
           publishingEnabled:false
         });
-        // No library, upload, delete or publishing API exists in this preview.
+        if(path==="/api/v1/accounts/youtube"&&request.method==="GET")return await youtubeStatus(env,member);
+        if(path==="/api/v1/accounts/youtube/connect"&&request.method==="POST")return await youtubeConnect(env,config,member,subject);
+        if(path==="/api/v1/oauth/youtube/callback"&&request.method==="GET")return await youtubeCallback(request,env,config,member,subject,providerFetch);
+        if(path==="/api/v1/accounts/youtube"&&request.method==="DELETE")return await youtubeDisconnect(env,member,providerFetch);
+        // No library, media upload or publishing API exists in this preview.
         if (path === "/api" || path.startsWith("/api/")) fail(503,"FEATURE_DISABLED","ฟังก์ชันนี้ยังไม่เปิดใช้งาน");
         if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
           const asset = await env.ASSETS.fetch(request);

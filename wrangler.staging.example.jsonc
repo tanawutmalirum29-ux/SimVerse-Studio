@@ -9,7 +9,8 @@
     "STUDIO_ORIGIN": "https://studio-staging.example.invalid",
     "ACCESS_ISSUER": "https://replace-team.cloudflareaccess.com",
     "ACCESS_AUD": "REPLACE_WITH_ACCESS_APPLICATION_AUD",
-    "WORKSPACE_ID": "staging"
+    "WORKSPACE_ID": "staging",
+    "ENABLE_YOUTUBE_READ": "false"
   },
   "d1_databases": [{
     "binding":"DB",
@@ -17,6 +18,7 @@
     "database_id":"00000000-0000-0000-0000-000000000000",
     "migrations_dir":"migrations"
   }]
-  // No R2, queues, social secrets, routes or auto-deploy needed for preview.
+  // No R2, queues, social secrets, routes or auto-deploy needed for base preview.
+  // Optional read-only Google OAuth: see docs/YOUTUBE-SETUP.md; never put secrets here.
   // Configure an Access-protected staging route only after verifying membership.
 }
