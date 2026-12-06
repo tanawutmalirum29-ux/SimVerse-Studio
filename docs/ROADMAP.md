@@ -5,12 +5,16 @@ Priority P0 safety/functionality, P1 workflow quality, P2 optimization. Versions
 ## M0 — Foundation (v0.1)
 - [x] P0: product scope and architecture, platform register, UX navigation, pure state/capability rules, migration draft, CI config
 - [ ] P0: generate reviewed lockfile; reproducible npm ci, dependency/security checks
-- [ ] P0: provision staging-only Cloudflare bindings + verified owner authentication, session/cookie/CSRF, workspace membership; no direct origin access
-- [ ] P0: create integration tests for DB migration, tenant isolation, auth bypass and expired token; configure CI
+- [x] P0: code for verified Access JWT, workspace membership, exact origin mutations, deny-by-default Worker
+- [ ] P0: provision isolated staging bindings, configure real Access/owner membership and validate live domain; no direct origin access
+- [x] P0: SQLite migration, tenant isolation, signed JWT/auth bypass, expired token and preview media tests
+- [ ] P0: real D1/R2 integration and live Access smoke checks; rate limits, audit and lockfile
 - [ ] P1: responsive dashboard, real empty/loading/error states, accessibility, device tests iPad/Safari
 - Exit: protected staging with no real social credential, migrations validated, checks green, no accidental publish endpoints
 
 ## M1 — Media library (v0.2)
+- [x] P0 slice: authenticated private R2 MP4 import (16 MiB preview cap), server SHA-256, scoped dedup/list/download and Thai UI; not multipart or release-ready
+- [ ] P0: staging validation of this slice; total quota, cleanup/reconciliation, real codec validation and audit
 - [ ] P0: R2 private storage, D1 asset metadata, initiate/sign/complete multipart, abort and garbage collection, verified server-side checksum, duplicate handling
 - [ ] P0: authenticated upload from SimVerse and local files; one stable transfer ID; resume, progress, retry, quota and validation
 - [ ] P1: search, tags, thumbnail/preview, trash/restore, lifecycle budget

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1-private-preview
+- Cloudflare Access JWT verification (jose), exact origin และ workspace membership; Worker ปิด static/API เมื่อยังตั้งค่าไม่ครบ
+- D1 migration 0002; private R2 MP4 import ขนาดทดลอง 16 MiB, server SHA-256 dedup, list/download และ UI ภาษาไทย
+- เพิ่ม JWT, SQLite migration/isolation, media/dedup และ fail-closed tests; staging configuration example และขั้นตอนตรวจรับ
+- ยังไม่ provision/deploy, ไม่เปิด OAuth/เผยแพร่, ไม่มี multipart/resume/total quota/GC/codec validation; ต้องผ่าน staging และ release gate ก่อน production
+
 ## 0.1.0-foundation
 - ข้อกำหนด UX, architecture, API capabilities, security, deployment และ roadmap
 - React/Vite dashboard ต้นแบบภาษาไทย แสดงสถานะไม่เชื่อมต่อและรายการเมนู

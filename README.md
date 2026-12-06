@@ -2,7 +2,7 @@
 
 ศูนย์บริหารคอนเทนต์ SimVerse สำหรับ YouTube, Facebook Page, Instagram และ TikTok — ภาษาไทยเป็นหลัก
 
-> สถานะ: v0.1.0-foundation (โครงเริ่มต้นและแผนพัฒนา) ยังไม่เชื่อมบัญชีจริง ไม่เก็บ Token จริง ไม่เผยแพร่โพสต์ ไม่เปิดบริการ production และไม่แสดงสถิติจำลองเป็นสถิติจริง
+> สถานะ: v0.1.1-private-preview (โค้ดระบบส่วนตัวและคลัง MP4 ระยะทดลอง) ยังไม่เชื่อมบัญชีจริง ไม่เก็บ Token จริง ไม่เผยแพร่โพสต์ ไม่เปิดบริการ production และไม่แสดงสถิติจำลองเป็นสถิติจริง
 
 ## เริ่มต้น
 ต้องใช้ Node.js 22+ และ npm
@@ -18,7 +18,7 @@ npm run check
 - `npm test` ทดสอบสถานะงานและการปิดสิทธิ์โดยปริยาย
 - `npm run build` สร้างไฟล์ frontend
 - `npm run check` ตรวจทั้งสามอย่าง
-- `npx wrangler dev` ใช้ทดสอบ Worker หลัง build และติดตั้ง Wrangler แล้ว (ยังไม่ provision ฐานข้อมูล)
+- `npx wrangler dev` เปิด Worker แบบปิดโดยปริยาย; ใช้ docs/STAGING.md สำหรับ staging
 - ยังไม่มี lockfile ในชุดเริ่มต้น: สร้างและ commit package-lock.json หลังติดตั้งและตรวจ dependency จริง แล้วเปลี่ยน CI เป็น npm ci ก่อน production
 
 ## เอกสารหลัก
@@ -33,6 +33,7 @@ npm run check
 | [API-CONTRACT](docs/API-CONTRACT.md) | สัญญา API ที่เสนอและ error codes |
 | [CREATOR-INTEGRATION](docs/CREATOR-INTEGRATION.md) | เชื่อมคลิปจาก SimVerse โดยไม่กระทบเกม |
 | [OPERATIONS](docs/OPERATIONS.md) | Deploy, monitoring, recovery, test matrix, ต้นทุน |
+| [STAGING](docs/STAGING.md) | ตั้งค่า Access, D1/R2 และตรวจรับ private preview |
 | [CHANGELOG](CHANGELOG.md) | ประวัติเวอร์ชัน |
 
 ## โครงสร้าง
@@ -40,8 +41,8 @@ npm run check
 src/dashboard/             React + TypeScript UI ภาษาไทย (ต้นแบบ)
 src/core/                  กฎความสามารถและ state machine
 src/platforms/             สัญญา adapter (ยังไม่มี API จริง)
-src/worker/                Worker health endpoint; ปิด API อื่นเป็นค่าเริ่มต้น
-migrations/                SQL schema ฉบับตั้งต้น ยังไม่ apply production
+src/worker/                Worker Access JWT + DB membership + private media preview; ปิด API อื่น
+migrations/                SQL migrations 0001–0002; ยังไม่ apply production
 tests/                     unit tests
 docs/                      สถาปัตยกรรม ข้อกำหนด และ roadmap
 .github/workflows/         CI; ไม่ deploy อัตโนมัติ
@@ -57,3 +58,6 @@ docs/                      สถาปัตยกรรม ข้อกำห�
 7. Feature ที่ยังไม่รองรับแสดงเหตุผล ไม่แสดงปุ่มที่หลอกว่าใช้งานได้
 
 ชื่อผลิตภัณฑ์: SimVerse Studio. ตัวผลิตวิดีโอ SimVerse เดิมยังทำงานเป็นระบบแยกกัน
+
+## Private preview
+ดู [STAGING.md](docs/STAGING.md) ก่อน provision จริง. Worker ตรวจ JWT และสิทธิ์สมาชิก; คลังกำหนด 16 MiB/MP4 สำหรับทดลองเท่านั้น ต้องเปิด feature flag และตั้งค่า Access, D1, R2 ก่อนใช้งาน ไม่ใช่ release production. Local Vite ไม่มี backend/auth จริงและไม่แสดงข้อมูลส่วนตัว

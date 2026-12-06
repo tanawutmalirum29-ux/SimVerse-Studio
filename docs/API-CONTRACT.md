@@ -1,6 +1,8 @@
-# Proposed API contract (not implemented except health)
+# Proposed full API contract
 
-Same-origin HTTPS /api/v1; JSON unless upload part. Auth + workspace membership on every resource. Cursor pagination, UTC timestamps, request IDs, optimistic revision (If-Match or explicit revision), idempotency keys for mutations. OpenAPI schema generated when implementation begins. Foundation returns 503 FOUNDATION_ONLY for all proposed API calls.
+The private preview subset is implemented in [API-PREVIEW.md](API-PREVIEW.md). Other routes remain disabled; planned paths below may change.
+
+Same-origin HTTPS /api/v1; JSON unless upload part. Auth + workspace membership on every resource. Cursor pagination, UTC timestamps, request IDs, optimistic revision (If-Match or explicit revision), idempotency keys for mutations. OpenAPI schema generated when implementation begins. Unimplemented routes return FEATURE_DISABLED after auth; unconfigured Worker fails closed.
 
 | Method / path | Semantics |
 |---|---|

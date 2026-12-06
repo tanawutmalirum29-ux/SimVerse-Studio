@@ -1,6 +1,6 @@
 {
   "name": "simverse-social-studio",
-  "version": "0.1.0-foundation",
+  "version": "0.1.1-private-preview",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,13 +9,14 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --experimental-sqlite --test tests/*.test.mjs",
     "build": "vite build",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "jose": "6.2.16"
   },
   "devDependencies": {
     "@types/react": "18.3.1",
