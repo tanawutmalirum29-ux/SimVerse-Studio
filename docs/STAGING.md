@@ -18,3 +18,6 @@ Configure Google/Meta/TikTok only when relevant scope approved. Add temporary pr
 After Access + D1 are verified, see [YOUTUBE-SETUP.md](YOUTUBE-SETUP.md). Apply migration 0003; enable optional OAuth only with reviewed test credentials. Base preview continues to require no R2. Upload/publishing stays disabled.
 
 Apply migration 0004 for v0.1.4 metadata calendar. No new storage or queue binding. Test saved/reloaded plans, editing conflicts, workspace isolation and Thai dates. There is no Cron trigger or automatic posting in this preview; see SCHEDULING.md before enabling future resources.
+
+## Workers Builds
+See [DEPLOYMENT.md](DEPLOYMENT.md). Build Vite before Wrangler deploy. CI exercises clean dist dry-run without deploying. The root config intentionally has no real DB or route; configure protected staging separately. Do not assume Git deploy is live/usable until verified.

@@ -1,6 +1,6 @@
 {
   "name": "simverse-social-studio",
-  "version": "0.1.4-schedule-preview",
+  "version": "0.1.5-deploy-fix",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --experimental-sqlite --test tests/*.test.mjs",
     "build": "vite build",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:check": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry-run"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -23,6 +25,6 @@
     "@types/react-dom": "18.3.0",
     "typescript": "5.8.3",
     "vite": "6.4.0",
-    "wrangler": "4.0.0"
+    "wrangler": "4.171.0"
   }
 }

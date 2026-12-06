@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5-deploy-fix
+- แก้ Cloudflare Workers Builds ที่เรียก Wrangler ก่อนสร้าง dist: custom build, explicit deploy script, CI clean-directory dry-run, deployment guide
+- Pin Wrangler 4.171.0 (version reported available in deployment log); no secrets, routes, bindings or production publish changes
+
 ## 0.1.4-schedule-preview
 - เพิ่มปฏิทินแผนหลายคลิปแบบ durable metadata, เลือก 1–4 แพลตฟอร์มและตั้งเวลาไทยร่วมกัน/แยกกัน พร้อมประเภทโพสต์ ชื่อและคำบรรยายรายช่อง
 - Migration 0004, revisioned CRUD, tenant/role guard, idempotent create, UTC conversion and pure dispatch strategy tests
