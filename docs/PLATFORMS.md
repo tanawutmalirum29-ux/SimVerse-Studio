@@ -49,3 +49,6 @@ Prefer official upload sessions where feasible; only retain temporary server byt
 
 ## Scheduling detail (2026-12-06)
 See [SCHEDULING.md](SCHEDULING.md). Page Videos native schedule window documented 10 min–6 months, Reels edge exposes SCHEDULED and scheduled_publish_time; verify Reels-specific window, API version and approved account. Instagram create/publish near due; TikTok approved Business only or manual. YouTube Shorts is intent/format, not a separate upload endpoint. No current active publish capability.
+
+## Short-form metadata
+See [SHORT-CONTENT.md](SHORT-CONTENT.md) for source references, platform mapping, preview guardrails and current 90-second product scope. No fake title on Instagram/TikTok, YouTube tags are separate, and actual account-specific provider limits must be verified at activation.

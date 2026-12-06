@@ -24,8 +24,22 @@ jobs:
           test -s dist/index.html
         env:
           WRANGLER_SEND_METRICS: 'false'
-      - name: Install Chromium for browser tests
-        run: npx --no-install playwright install --with-deps chromium
+      # Branded Chrome includes licensed media codecs that bundled Chromium
+      # headless shell can lack. Do not replace the H.264 fixtures with mocks.
+      - name: Install Google Chrome for H.264 browser tests
+        run: |
+          npx --no-install playwright install --with-deps chrome
+          google-chrome --version
+      - name: Install FFmpeg for synthetic test fixtures only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+      - name: Generate synthetic MP4 browser fixtures (test only)
+        run: |
+          mkdir -p .wrangler/test-fixtures
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=c=blue:s=90x160:r=24 -t 1 -c:v libx264 -pix_fmt yuv420p -movflags +faststart .wrangler/test-fixtures/demo.mp4
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=c=blue:s=90x160:r=1 -t 91 -c:v libx264 -pix_fmt yuv420p -movflags +faststart .wrangler/test-fixtures/long.mp4
       - name: Browser tests against local Cloudflare Worker
         run: npm run test:browser
       - name: Upload browser test evidence

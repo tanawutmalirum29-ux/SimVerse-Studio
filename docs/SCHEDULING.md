@@ -44,3 +44,6 @@ Real source intake, one temporary R2 object per approved batch when necessary, q
 
 ## v0.1.6 execution ledger
 See [EXECUTION-QUEUE.md](EXECUTION-QUEUE.md). Migration 0005 and internal runner implement due-time claims, lease recovery, bounded not-sent retry, read-only reconciliation, confirmation-to-target sync and cleanup hooks. There is still no active job creation endpoint, live Cron/Queue, provider write adapter or source upload. Native preparation is a separate future path.
+
+## Short-form-first v0.1.8
+The calendar stores optional client-reported sourceInfo, separate per-target hashtags and YouTube keyword tags. See SHORT-CONTENT.md. These do not authorize publication or prove the bytes exist; future activation must revalidate actual media and final per-platform text. No permanent library.

@@ -13,6 +13,8 @@ Owner decision: no central clip library, no Creator integration, no video editin
 - Exit: private preview works with no R2 or social credentials; tests pass, no accidental uploads.
 
 ## M1 — Publication engine + YouTube (v0.2)
+- [x] v0.1.8 short-form-first composition: 90s cap/local media inspection, Shorts/Reels defaults, per-platform title/caption/hashtags/YouTube keyword tags, exact previews and shared validation; see SHORT-CONTENT.md
+- [ ] Reinspect actual uploaded bytes and verify provider media/metadata/permissions at activation; do not trust advisory browser metadata
 - [x] v0.1.4 durable metadata-only multi-platform calendar: shared/independent Thai dates, format and per-channel text, revisioned edit/delete, pure dispatch guard and documented native vs due-time strategies
 - [ ] Activation bridge: approved immutable account-bound snapshot, source verification, durable unattended grants, outbox and live Cron/Queue; see SCHEDULING.md
 - [x] v0.1.3 read-only YouTube OAuth code: owner consent, PKCE/state, encrypted short-lived token, verified channel, local unlink + best-effort revoke, mocked tests

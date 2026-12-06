@@ -8,7 +8,7 @@ import type {SavedPlan} from "../core/schedule.ts";
 import YouTubeAccount from "./YouTubeAccount.tsx";
 import "./styles.css";
 const pages=[
- ["ภาพรวม","ตรวจสอบสถานะช่องและงานทั้งหมด"],["สร้างโพสต์","เลือกไฟล์จากเครื่องและปลายทาง"],["ปฏิทิน","กำหนดเวลาเผยแพร่และติดตามคิว"],
+ ["ภาพรวม","ตรวจสอบสถานะช่องและงานทั้งหมด"],["สร้างโพสต์","Shorts / Reels / TikTok · คลิปไม่เกิน 90 วินาที"],["ปฏิทิน","กำหนดเวลาเผยแพร่และติดตามคิว"],
  ["ประวัติการโพสต์","สถานะรายช่องและลิงก์โพสต์ ไม่มีคลังวิดีโอ"],["คอมเมนต์","จัดการความคิดเห็นเฉพาะสิทธิ์ที่ได้รับ"],["ข้อความ","ข้อความ Facebook และ Instagram ตามนโยบาย"],
  ["สถิติ","ข้อมูลจาก API แยกตามแพลตฟอร์ม"],["รายได้","ข้อมูลรายได้ที่ได้รับอนุญาต"],["ผู้ช่วย AI","ร่างชื่อคลิป คำบรรยาย และแฮชแท็ก"],
  ["แจ้งเตือน","เหตุการณ์และงานที่ต้องดำเนินการ"],["บัญชีและความปลอดภัย","การยืนยันตัวตนและสิทธิ์การเข้าถึง"]
@@ -28,7 +28,7 @@ function App(){
  }
  useEffect(()=>{void refresh();},[]);
  return <div className="layout"><aside className="sidebar"><header><span className="logo">SV</span><div><strong>SimVerse Studio</strong><small>ศูนย์บริหารคอนเทนต์</small></div></header>
- <nav aria-label="เมนูหลัก">{pages.map(([label],i)=><button key={label} type="button" aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}>{label}</button>)}</nav><footer>v0.1.7-browser-preview</footer></aside>
+ <nav aria-label="เมนูหลัก">{pages.map(([label],i)=><button key={label} type="button" aria-current={active===i?"page":undefined} onClick={()=>setActive(i)}>{label}</button>)}</nav><footer>v0.1.8-short-content</footer></aside>
  <main><div className="top"><div><small>{session?session.workspace.name:"พื้นที่ทำงาน / ต้นแบบ"}</small><h1>{pages[active][0]}</h1><p>{pages[active][1]}</p></div><span className="status">{session?.mode==="demo"?"โหมดทดลอง":session?"ยืนยันสิทธิ์แล้ว":"ยังไม่ยืนยันสิทธิ์"}</span></div>
  <section className={"notice"+(session?.mode==="demo"?" demo-notice":"")} role="status"><strong>{checking?"กำลังตรวจสอบการเข้าสู่ระบบ":session?.mode==="demo"?"เว็บทดลอง — ไม่ได้เชื่อมบัญชีจริง":session?"พื้นที่ทำงานส่วนตัว · "+session.workspace.role:"ยังไม่ได้เข้าสู่ระบบหลังบ้าน"}</strong><p>{session?.mode==="demo"?"ลองเลือก MP4 สร้างแผน และตั้งเวลาได้ทันที · ข้อมูลแผนอยู่ในแท็บนี้เท่านั้น (รีโหลดได้ แต่ปิดแท็บแล้วหาย) · ไม่มีการส่งไฟล์หรือโพสต์จริง":session?"ไม่มีคลังวิดีโอถาวร · บันทึกแผนล่วงหน้าได้ · การเผยแพร่จริงยังปิดอยู่":checking?"รอตรวจสอบสถานะ":error}</p>{!checking&&!session&&<button className="action" onClick={()=>void refresh()}>ตรวจสอบอีกครั้ง</button>}</section>
  {session&&<div hidden={active!==1}><Compose key={composeKey} session={session} editing={editing} onSaved={()=>{setEditing(null);setComposeKey(n=>n+1);setActive(2);}} onCancel={()=>{setEditing(null);setComposeKey(n=>n+1);setActive(2);}}/></div>}
