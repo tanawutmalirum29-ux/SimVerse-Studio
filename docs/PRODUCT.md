@@ -22,3 +22,6 @@ Clear loading/error/empty/disconnected; no mock stats or misleading disabled but
 
 ## Out of scope
 No central video library, persistent clips, automatic Creator transfer, FFmpeg, editor/crop/trim/subtitle/variants, permanent R2 storage, public SaaS, scraping, automated engagement.
+
+## v0.1.4 calendar preview
+Save multiple metadata plans with shared or separate publish dates in Thailand time, per-platform format/title/caption, edit/delete and calendar by loaded date. Clearly label draft only and missing source. No posting while browser closed until durable activation is implemented; no fake scheduled or published status.

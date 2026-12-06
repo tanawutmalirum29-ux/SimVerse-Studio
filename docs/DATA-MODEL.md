@@ -12,3 +12,6 @@ Only a sealed batch with exactly its expected destinations, all api_confirmed wi
 
 ## Remaining migrations
 Add immutable post metadata/approval, provider account link, upload session and job/outbox/lease, audit/notification, quota and abandonment/orphan records as implementation requires. No library table or asset search. Validate on D1 staging; tests use local SQLite. Never overwrite applied migrations.
+
+## Migration 0004
+publication_plans stores validated metadata-only JSON, revision, earliest planned timestamp, workspace, creator and timestamps. No file contents, grants, approved state or executable queue. Future activation creates an immutable account-bound publish batch and jobs in separate migrations; never dispatch directly from plans. See SCHEDULING.md.

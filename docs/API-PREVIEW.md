@@ -14,3 +14,6 @@ See STAGING.md and ROADMAP.md.
 - GET /api/v1/oauth/youtube/callback: authenticated owner, single-use state and PKCE; 303 clean redirect.
 - DELETE /api/v1/accounts/youtube: owner-only local unlink and best-effort provider revoke, no video deletion.
 See YOUTUBE-SETUP.md. No upload or live connection in CI.
+
+## Editable planning calendar
+GET /api/v1/plans?before=<id>; POST /api/v1/plans (owner/editor, client UUID idempotency key, label/sourceName/targets); PATCH and DELETE /api/v1/plans/:id require quoted If-Match revision and owner/editor. Targets have platform, kind, title, caption, localTime (Asia/Bangkok YYYY-MM-DDTHH:mm or null), UTC derived on server. Returns draft_only, mediaAttached:false, publishingEnabled:false. No activation endpoint. 422 invalid plan/schedule, 409 conflict, 428 missing revision, 413 size. See SCHEDULING.md.

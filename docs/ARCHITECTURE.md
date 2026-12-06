@@ -33,3 +33,6 @@ Provider-native schedule where valid, else durable due-time worker; if provider 
 
 ## Security and deployment
 Same-origin Access JWT and D1 membership; exact Origin on mutations; no public static route bypass. Separate staging credentials/resources. No public media bucket. Direct origin protected. Future private temp binding with dedicated prefix and short-lived fetch, per-workspace quota, lifecycle cleanup only for proven abandoned/orphan data. No social credentials or data in Git. Separate provider adapters and policy gates.
+
+## Multi-channel calendar and durable dispatch
+See [SCHEDULING.md](SCHEDULING.md). Draft plans persist separate from active publish_batches; one local/UTC date per selected platform, optional shared input. Long-term schedule is D1, not a delayed Queue message (24h max). Cron scans verified approved due targets and native preparation windows; transactional outbox, stable IDs and leases; no live activation in preview. Never treat a metadata plan or read-only OAuth as a scheduled publication.
